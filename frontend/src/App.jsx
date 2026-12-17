@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from "motion/react";
 import {
   ChevronDown,
@@ -6,19 +6,19 @@ import {
   Diamond,
   Heart,
   ImagePlus,
-  Menu,
   MessageSquareText,
   PanelLeftClose,
   PanelLeftOpen,
   RotateCcw,
   Send,
   Spade,
+  Square,
   X,
 } from "lucide-react";
 import { useChat } from "./hooks/useChat";
 import ChatMessage from "./components/ChatMessage";
 import GameStateCard from "./components/GameStateCard";
-import ImageUploader, { addImageFiles, useClipboardImages } from "./components/ImageUploader";
+import ComposerAttachments, { MAX_FILES, addImageFiles, useClipboardImages } from "./components/ImageUploader";
 import { Button } from "@/components/ui/button";
 import {
   ChatContainerContent,
@@ -39,12 +39,6 @@ import {
 import { SPRING, dealIn } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-const QUICK_PROMPTS = [
-  "How do I arrange my jokers here?",
-  "Analyze the highest score I can get here.",
-  "What's the best buy in this shop?",
-  "Can this line survive the next blind?",
-];
 
 const STARTERS = [
   { title: "Best play this hand", detail: "Which cards to play or discard to clear the blind.", prompt: "What's the best play with this hand?" },
@@ -52,6 +46,9 @@ const STARTERS = [
   { title: "Shop decision", detail: "What to buy, sell or reroll, and what it does to interest.", prompt: "What's the best buy in this shop?" },
   { title: "Can I survive?", detail: "Whether this build beats the next blind or boss.", prompt: "Can this line survive the next blind?" },
 ];
+
+// Shown under the composer once a conversation is going; the starter cards cover the empty screen.
+const QUICK_PROMPTS = [...STARTERS.map((starter) => starter.prompt), "What's the highest score I can get here?"];
 
 /** First screen: what the coach needs, and four ways to start. */
 function EmptyState({ onPick, onAddScreenshots }) {
@@ -124,11 +121,8 @@ function SidebarPanel({ gameState, handSettings, updateHandSetting, mobile = fal
         <div className="flex items-center justify-between gap-3">
           <Title className="panel-label text-gold">Game State</Title>
           <div className="flex items-center gap-2">
-            {state.screen_type ? (
-              <span className="status-pill">
-                <span className="status-light" aria-hidden="true" />
-                <span className="pixel-font text-[12px] text-ink">{state.screen_type}</span>
-              </span>
+            {state.screen_type && state.screen_type !== "waiting" ? (
+              <span className="pixel-font text-[13px] text-ink-muted first-letter:uppercase">{state.screen_type} screen</span>
             ) : null}
             {mobile ? (
               <SheetClose asChild>
@@ -166,7 +160,7 @@ function SuitMark() {
   );
 }
 
-function MessageList({ items }) {
+function MessageList({ items, onRetry, busy }) {
   const reduceMotion = useReducedMotion();
 
   return items.map((message) => (
@@ -179,29 +173,83 @@ function MessageList({ items }) {
       <ChatMessage
         role={message.role}
         content={message.content}
+        label={message.label}
         streaming={message.streaming}
         imagePreviews={message.imagePreviews}
+        onRetry={message.retry ? () => onRetry(message) : undefined}
+        retryDisabled={busy}
       />
     </m.div>
   ));
 }
 
 export default function App() {
-  const { messages, gameState, handSettings, isLoading, sendMessage, updateHandSetting, clearChat } = useChat();
+  const { messages, gameState, handSettings, isLoading, sendMessage, updateHandSetting, clearChat, stop, retry } =
+    useChat();
   const [input, setInput] = useState("");
   const [imageFiles, setImageFiles] = useState([]);
+  const [fileNote, setFileNote] = useState("");
+  const [dragging, setDragging] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarVisible, setSidebarVisible] = useState(true);
-  const [attachmentsOpen, setAttachmentsOpen] = useState(false);
   const [promptsOpen, setPromptsOpen] = useState(false);
   const textareaRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const imageFilesRef = useRef(imageFiles);
+  imageFilesRef.current = imageFiles;
   const reduceMotion = useReducedMotion();
 
-  const handlePastedImages = useCallback((pasted) => {
-    setImageFiles((current) => addImageFiles(current, pasted) ?? current);
-    setAttachmentsOpen(true);
+  const addFiles = useCallback((incoming) => {
+    const { files, note } = addImageFiles(imageFilesRef.current, incoming);
+    setImageFiles(files);
+    setFileNote(note);
   }, []);
-  useClipboardImages(handlePastedImages);
+  useClipboardImages(addFiles);
+
+  const openPicker = () => fileInputRef.current?.click();
+
+  const removeFileAt = (indexToRemove) => {
+    setImageFiles((current) => current.filter((_, index) => index !== indexToRemove));
+    setFileNote("");
+    textareaRef.current?.focus();
+  };
+
+  // Dropping a screenshot anywhere on the page attaches it, instead of the browser opening the image.
+  useEffect(() => {
+    let depth = 0;
+    const hasFiles = (event) => Array.from(event.dataTransfer?.types ?? []).includes("Files");
+    const onEnter = (event) => {
+      if (!hasFiles(event)) return;
+      depth += 1;
+      setDragging(true);
+    };
+    const onLeave = (event) => {
+      if (!hasFiles(event)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragging(false);
+    };
+    const onOver = (event) => {
+      if (hasFiles(event)) event.preventDefault();
+    };
+    const onDrop = (event) => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      depth = 0;
+      setDragging(false);
+      addFiles(event.dataTransfer.files);
+      textareaRef.current?.focus();
+    };
+    window.addEventListener("dragenter", onEnter);
+    window.addEventListener("dragleave", onLeave);
+    window.addEventListener("dragover", onOver);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragenter", onEnter);
+      window.removeEventListener("dragleave", onLeave);
+      window.removeEventListener("dragover", onOver);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, [addFiles]);
 
   const handlePrompt = (prompt) => {
     setInput(prompt);
@@ -214,10 +262,16 @@ export default function App() {
     if (!canSend) return;
     const text = input.trim();
 
-    sendMessage(text || "(screenshots uploaded - please analyse my game state)", imageFiles);
+    sendMessage(
+      text || "(screenshots uploaded - please analyse my game state)",
+      imageFiles,
+      text ? undefined : "Screenshots only"
+    );
     setInput("");
     setImageFiles([]);
-    setAttachmentsOpen(false);
+    setFileNote("");
+    setPromptsOpen(false);
+    textareaRef.current?.focus();
   };
 
   const isEmpty = messages.length === 0;
@@ -238,6 +292,28 @@ export default function App() {
             Skip to message box
           </a>
           <div className="vignette-overlay pointer-events-none absolute inset-0" />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(event) => {
+              addFiles(event.target.files);
+              event.target.value = "";
+              textareaRef.current?.focus();
+            }}
+          />
+          {dragging ? (
+            <div className="drop-overlay" aria-hidden="true">
+              <div>
+                <p className="pixel-font text-[24px] text-gold">Drop to add</p>
+                <p className="reading-copy mt-2 text-[14px] text-ink-muted">Up to {MAX_FILES} screenshots</p>
+              </div>
+            </div>
+          ) : null}
 
           <div className="relative flex h-full xl:p-5">
             <AnimatePresence initial={false}>
@@ -273,7 +349,7 @@ export default function App() {
                   <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
                     <SheetTrigger asChild>
                       <Button size="icon" className="xl:hidden" aria-label="Open game state panel">
-                        <Menu />
+                        <PanelLeftOpen />
                       </Button>
                     </SheetTrigger>
                     <SheetContent side="left" className="mobile-sheet w-[92vw] max-w-[360px]">
@@ -302,7 +378,7 @@ export default function App() {
 
                   <div className="min-w-0">
                     <h1 className="pixel-font truncate text-[24px] text-gold sm:text-[32px]">Balatro Coach</h1>
-                    <p className="terminal-copy mt-1.5 hidden max-w-2xl truncate text-[12px] text-ink-muted sm:block">
+                    <p className="reading-copy mt-1.5 hidden max-w-2xl truncate text-[13px] text-ink-muted sm:block">
                       Coaching for blind survival, shop choices, score math, and joker order.
                     </p>
                   </div>
@@ -342,8 +418,8 @@ export default function App() {
                   type="button"
                   onClick={() => setSidebarOpen(true)}
                   className="pixel-font flex min-h-11 items-center gap-4 border-b-2 border-white/[0.06] bg-black/30 px-4 text-[13px] text-ink-muted xl:hidden"
-                  aria-label="Open game state panel"
                 >
+                  <span className="sr-only">Game state:</span>
                   {gameState.ante != null ? <span>Ante <b className="font-normal text-ink">{gameState.ante}</b></span> : null}
                   {gameState.resources?.money != null ? <span className="text-gold">${gameState.resources.money}</span> : null}
                   {gameState.resources?.hands != null ? <span>Hands <b className="font-normal text-[#7cc4ff]">{gameState.resources.hands}</b></span> : null}
@@ -356,14 +432,14 @@ export default function App() {
                 // A plain scroller: the chat container sticks to the bottom, which would hide the heading on phones.
                 <div className="min-h-0 flex-1 overflow-y-auto">
                   <div className="mx-auto max-w-[920px] px-3 py-5 sm:px-6 lg:px-8">
-                    <EmptyState onPick={handlePrompt} onAddScreenshots={() => setAttachmentsOpen(true)} />
+                    <EmptyState onPick={handlePrompt} onAddScreenshots={openPicker} />
                   </div>
                 </div>
               ) : (
                 <ChatContainerRoot className="flex-1">
                   <ChatContainerFollow signal={userMessageCount} />
                   <ChatContainerContent className="mx-auto max-w-[920px] gap-5 px-3 py-5 sm:px-6 lg:px-8">
-                    <MessageList items={messages} />
+                    <MessageList items={messages} onRetry={retry} busy={isLoading} />
                   </ChatContainerContent>
                   <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
                     <ScrollButton className="pointer-events-auto" />
@@ -381,73 +457,86 @@ export default function App() {
                     textareaRef={textareaRef}
                     maxHeight={200}
                   >
+                    <ComposerAttachments files={imageFiles} onRemove={removeFileAt} />
+
                     <PromptInputTextarea
                       id="composer-input"
                       aria-label="Ask the coach"
-                      placeholder="Ask for the best line, highest score, joker order, or shop decision..."
+                      placeholder={
+                        imageFiles.length > 0
+                          ? "Add a question, or send the screenshots as they are"
+                          : "Ask about a play, the shop or your joker order"
+                      }
                     />
+
+                    {fileNote ? (
+                      <p className="reading-copy px-3 pb-1 text-[13px] text-[#ffd6a0]" role="status">
+                        {fileNote}
+                      </p>
+                    ) : null}
 
                     <PromptInputActions className="justify-between px-1 pb-1 pt-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <Button
                           size="sm"
-                          className="is-toggle"
-                          aria-expanded={attachmentsOpen}
-                          aria-controls="composer-screenshots"
-                          onClick={() => setAttachmentsOpen((value) => !value)}
+                          onClick={openPicker}
+                          disabled={imageFiles.length >= MAX_FILES}
+                          title={imageFiles.length >= MAX_FILES ? `${MAX_FILES} screenshots is the limit` : undefined}
                         >
                           <ImagePlus className="text-gold" />
-                          <span className="hidden min-[400px]:inline">Screenshots</span>
-                          <span className="sr-only min-[400px]:hidden">Screenshots</span>
-                          {imageFiles.length > 0 ? <span className="button-count">{imageFiles.length}</span> : null}
-                          <ChevronDown
-                            className={cn("transition-transform duration-200 ease-out", attachmentsOpen && "rotate-180")}
-                            aria-hidden="true"
-                          />
+                          <span className="sr-only min-[400px]:not-sr-only">Screenshots</span>
+                          {imageFiles.length > 0 ? (
+                            <span className="button-count">
+                              {imageFiles.length}
+                              <span className="sr-only"> of {MAX_FILES} attached</span>
+                            </span>
+                          ) : null}
                         </Button>
 
-                        <Button
-                          size="sm"
-                          className="is-toggle"
-                          aria-expanded={promptsOpen}
-                          aria-controls="composer-prompts"
-                          onClick={() => setPromptsOpen((value) => !value)}
-                        >
-                          <MessageSquareText className="text-sky" />
-                          Quick Prompts
-                          <ChevronDown
-                            className={cn("transition-transform duration-200 ease-out", promptsOpen && "rotate-180")}
-                            aria-hidden="true"
-                          />
-                        </Button>
+                        {isEmpty ? null : (
+                          <Button
+                            size="sm"
+                            className="is-toggle"
+                            aria-expanded={promptsOpen}
+                            aria-controls="composer-prompts"
+                            onClick={() => setPromptsOpen((value) => !value)}
+                          >
+                            <MessageSquareText className="text-sky" />
+                            <span className="sr-only min-[400px]:not-sr-only">Quick prompts</span>
+                            <ChevronDown
+                              className={cn("transition-transform duration-200 ease-out", promptsOpen && "rotate-180")}
+                              aria-hidden="true"
+                            />
+                          </Button>
+                        )}
                       </div>
 
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={handleSend}
-                        disabled={!canSend}
-                        aria-label={isLoading ? "Sending" : "Send"}
-                      >
-                        <Send />
-                        <span className="hidden sm:inline">{isLoading ? "Sending" : "Send"}</span>
-                      </Button>
+                      {isLoading ? (
+                        <Button size="sm" onClick={stop}>
+                          <Square className="fill-current" />
+                          Stop
+                        </Button>
+                      ) : (
+                        <Button variant="primary" size="sm" onClick={handleSend} disabled={!canSend} aria-label="Send">
+                          <Send />
+                          <span className="hidden sm:inline">Send</span>
+                        </Button>
+                      )}
                     </PromptInputActions>
 
-                    <Disclosure open={attachmentsOpen} id="composer-screenshots">
-                      <DisclosureContent>
-                        <div className="px-1 pb-1 pt-2">
-                          <ImageUploader files={imageFiles} onFilesChange={setImageFiles} disabled={isLoading} />
-                        </div>
-                      </DisclosureContent>
-                    </Disclosure>
-
-                    <Disclosure open={promptsOpen} id="composer-prompts">
+                    <Disclosure open={promptsOpen && !isEmpty} id="composer-prompts">
                       <DisclosureContent>
                         <ul className="flex flex-wrap gap-2 px-1 pb-1 pt-2" aria-label="Quick prompts">
                           {QUICK_PROMPTS.map((prompt) => (
                             <li key={prompt}>
-                              <button type="button" className="prompt-chip terminal-copy" onClick={() => handlePrompt(prompt)}>
+                              <button
+                                type="button"
+                                className="prompt-chip reading-copy"
+                                onClick={() => {
+                                  handlePrompt(prompt);
+                                  setPromptsOpen(false);
+                                }}
+                              >
                                 {prompt}
                               </button>
                             </li>

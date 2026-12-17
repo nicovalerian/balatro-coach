@@ -1,4 +1,15 @@
 const API_BASE = import.meta.env.VITE_API_URL || "";
+const IDLE_TIMEOUT_MS = 90_000;
+
+/** An error that carries the HTTP status and Retry-After seconds, when there were any. */
+export class ChatError extends Error {
+  constructor(kind, { status, retryAfter } = {}) {
+    super(kind);
+    this.kind = kind;
+    this.status = status;
+    this.retryAfter = retryAfter;
+  }
+}
 
 export function sendChatMessage(
   message,
@@ -8,6 +19,17 @@ export function sendChatMessage(
   { onState, onText, onDone, onError }
 ) {
   const ctrl = new AbortController();
+  // Abort when the server goes quiet for too long, so a hung request doesn't spin forever.
+  let timedOut = false;
+  let idleTimer;
+  const touch = () => {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      timedOut = true;
+      ctrl.abort();
+    }, IDLE_TIMEOUT_MS);
+  };
+  touch();
 
   const body = new FormData();
   body.append("message", message);
@@ -33,8 +55,11 @@ export function sendChatMessage(
   })
     .then(async (res) => {
       if (!res.ok) {
-        const text = await res.text();
-        throw new Error(`API error ${res.status}: ${text}`);
+        const retryAfter = parseInt(res.headers.get("Retry-After") ?? "", 10);
+        throw new ChatError("http", {
+          status: res.status,
+          retryAfter: Number.isFinite(retryAfter) ? retryAfter : undefined,
+        });
       }
 
       const reader = res.body.getReader();
@@ -44,6 +69,7 @@ export function sendChatMessage(
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
+        touch();
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
@@ -54,6 +80,7 @@ export function sendChatMessage(
           const raw = line.slice(6).trim();
 
           if (raw === "[DONE]") {
+            clearTimeout(idleTimer);
             onDone();
             return;
           }
@@ -67,14 +94,20 @@ export function sendChatMessage(
 
           if (event.type === "state") onState(event.data);
           else if (event.type === "text") onText(event.data);
-          else if (event.type === "error") throw new Error(event.data || "Chat stream failed");
+          else if (event.type === "error") throw new ChatError("stream");
         }
       }
 
+      clearTimeout(idleTimer);
       onDone();
     })
     .catch((error) => {
-      if (error.name !== "AbortError") onError(error);
+      clearTimeout(idleTimer);
+      if (error.name === "AbortError") {
+        if (timedOut) onError(new ChatError("timeout"));
+        return;
+      }
+      onError(error instanceof ChatError ? error : new ChatError("network"));
     });
 
   return ctrl;

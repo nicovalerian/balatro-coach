@@ -1,22 +1,27 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import { ImagePlus, Upload, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { X } from "lucide-react";
 import { SPRING, dealIn } from "@/lib/motion";
-import { cn } from "@/lib/utils";
 
-const MAX_FILES = 3;
+export const MAX_FILES = 3;
 
-// Appends image files to the current selection, capped at MAX_FILES.
-// Returns null when nothing would change.
+/**
+ * Appends image files to the current selection, capped at MAX_FILES.
+ * Returns the new list and a note naming anything that was left out.
+ */
 export function addImageFiles(files, incomingFiles) {
-  const nextFiles = Array.from(incomingFiles ?? []).filter((file) => file?.type?.startsWith("image/"));
-  if (nextFiles.length === 0) return null;
-
+  const incoming = Array.from(incomingFiles ?? []);
+  const images = incoming.filter((file) => file?.type?.startsWith("image/"));
+  const notImages = incoming.length - images.length;
   const remainingSlots = Math.max(0, MAX_FILES - files.length);
-  if (remainingSlots === 0) return null;
+  const added = images.slice(0, remainingSlots);
+  const overCap = images.length - added.length;
 
-  return [...files, ...nextFiles.slice(0, remainingSlots)];
+  const notes = [];
+  if (overCap > 0) notes.push(`Only ${MAX_FILES} screenshots fit in one message, so ${overCap} ${overCap === 1 ? "was" : "were"} left out.`);
+  if (notImages > 0) notes.push(`${notImages} ${notImages === 1 ? "file isn't an image" : "files aren't images"} and ${notImages === 1 ? "was" : "were"} skipped.`);
+
+  return { files: added.length > 0 ? [...files, ...added] : files, note: notes.join(" ") };
 }
 
 // Window-level paste handler, so screenshots can be pasted whether or not the
@@ -37,19 +42,19 @@ export function useClipboardImages(onImages) {
   }, [onImages]);
 }
 
-export default function ImageUploader({ files = [], onFilesChange, disabled }) {
-  const [dragging, setDragging] = useState(false);
-  const inputRef = useRef(null);
+// Object identity is the only thing that tells two pasted "image.png" files apart.
+const fileKeys = new WeakMap();
+let keyCounter = 0;
+function keyFor(file) {
+  if (!fileKeys.has(file)) fileKeys.set(file, `shot-${++keyCounter}`);
+  return fileKeys.get(file);
+}
+
+/** The screenshots waiting to be sent, shown inside the composer. */
+export default function ComposerAttachments({ files = [], onRemove }) {
   const reduceMotion = useReducedMotion();
 
-  const previews = useMemo(
-    () =>
-      files.map((file) => ({
-        file,
-        url: URL.createObjectURL(file),
-      })),
-    [files]
-  );
+  const previews = useMemo(() => files.map((file) => ({ file, url: URL.createObjectURL(file) })), [files]);
 
   useEffect(
     () => () => {
@@ -58,122 +63,34 @@ export default function ImageUploader({ files = [], onFilesChange, disabled }) {
     [previews]
   );
 
-  const appendFiles = (incomingFiles) => {
-    const next = addImageFiles(files, incomingFiles);
-    if (next) onFilesChange(next);
-  };
-
-  const removeFileAt = (indexToRemove) => {
-    onFilesChange(files.filter((_, index) => index !== indexToRemove));
-    if (inputRef.current) inputRef.current.value = "";
-  };
-
-  const openPicker = () => {
-    if (!disabled) {
-      inputRef.current?.click();
-    }
-  };
+  if (files.length === 0) return null;
 
   return (
-    <div
-      className={cn(
-        "upload-dropzone",
-        dragging && "upload-dropzone-active",
-        files.length > 0 && !dragging && "upload-dropzone-preview",
-        disabled && "cursor-not-allowed opacity-60"
-      )}
-      onDragOver={(event) => {
-        event.preventDefault();
-        if (!disabled) setDragging(true);
-      }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={
-        disabled
-          ? undefined
-          : (event) => {
-              event.preventDefault();
-              setDragging(false);
-              appendFiles(event.dataTransfer.files);
-            }
-      }
-    >
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        className="hidden"
-        aria-label="Choose screenshots"
-        onChange={(event) => appendFiles(event.target.files)}
-        disabled={disabled}
-      />
-
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3">
-        <div className="flex min-w-[220px] flex-1 items-center gap-3">
-          <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border-2 border-sky/40 bg-sky/10"
-            aria-hidden="true"
+    <ul className="flex flex-wrap gap-3 px-2 pb-1 pt-3" aria-label={`Screenshots to send, ${files.length} of ${MAX_FILES}`}>
+      <AnimatePresence initial={false}>
+        {previews.map((preview, index) => (
+          <m.li
+            key={keyFor(preview.file)}
+            initial={reduceMotion ? false : dealIn.initial}
+            animate={dealIn.animate}
+            exit={reduceMotion ? undefined : dealIn.exit}
+            transition={SPRING}
+            className="composer-thumb"
           >
-            <Upload className="h-[18px] w-[18px] text-sky" />
-          </div>
-          <div className="min-w-0">
-            <p className="pixel-font text-[14px] text-ink">
-              Screenshots <span className="text-ink-subtle">{files.length}/{MAX_FILES}</span>
-            </p>
-            <p className="terminal-copy mt-1 text-[12px] leading-5 text-ink-muted">
-              Add up to 3 images from blind, hand, shop, or joker layout.
-              {files.length === 0 ? (
-                <span className="hidden sm:inline"> Drop them here or paste from the clipboard.</span>
-              ) : null}
-            </p>
-          </div>
-        </div>
-
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={openPicker}
-          disabled={disabled || files.length >= MAX_FILES}
-        >
-          <ImagePlus />
-          {files.length > 0 ? "Add Screenshot" : "Choose Images"}
-        </Button>
-      </div>
-
-      {files.length > 0 ? (
-        <ul className="grid grid-cols-3 gap-2 px-3 pb-3">
-          <AnimatePresence initial={false}>
-            {previews.map((preview, index) => (
-              <m.li
-                key={`${preview.file.name}-${preview.file.lastModified}-${preview.file.size}`}
-                initial={reduceMotion ? false : dealIn.initial}
-                animate={dealIn.animate}
-                exit={reduceMotion ? undefined : dealIn.exit}
-                transition={SPRING}
-                className="relative min-w-0"
-              >
-                <img
-                  src={preview.url}
-                  alt={`Screenshot ${index + 1}: ${preview.file.name}`}
-                  className="aspect-video w-full rounded-control border-2 border-line object-cover"
-                />
-                <Button
-                  variant="danger"
-                  size="icon-sm"
-                  className="absolute right-1 top-1 h-7 min-h-7 w-7 rounded-[8px] [&_svg]:h-3.5 [&_svg]:w-3.5"
-                  onClick={() => removeFileAt(index)}
-                  aria-label={`Remove ${preview.file.name}`}
-                >
-                  <X />
-                </Button>
-                <p className="terminal-copy mt-1.5 truncate text-[12px] text-ink-muted" title={preview.file.name}>
-                  {preview.file.name}
-                </p>
-              </m.li>
-            ))}
-          </AnimatePresence>
-        </ul>
-      ) : null}
-    </div>
+            <img src={preview.url} alt={`Screenshot ${index + 1}: ${preview.file.name}`} title={preview.file.name} />
+            <button
+              type="button"
+              className="composer-thumb-remove"
+              onClick={() => onRemove(index)}
+              aria-label={`Remove screenshot ${index + 1}`}
+            >
+              <span aria-hidden="true">
+                <X className="h-3 w-3" strokeWidth={3} />
+              </span>
+            </button>
+          </m.li>
+        ))}
+      </AnimatePresence>
+    </ul>
   );
 }

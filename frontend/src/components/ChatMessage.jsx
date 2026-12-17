@@ -1,6 +1,8 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { AlertTriangle } from "lucide-react";
+import { Dialog } from "radix-ui";
+import { AlertTriangle, RotateCcw, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const SUIT_CLASS = {
@@ -58,8 +60,8 @@ const MARKDOWN_COMPONENTS = {
     <blockquote className="mb-3 rounded-control bg-black/20 px-4 py-2 text-ink-muted">{children}</blockquote>
   ),
   table: ({ children }) => (
-    <div className="mb-3 overflow-x-auto">
-      <table className="w-full border-collapse text-[14px]">{children}</table>
+    <div className="-mx-1 mb-3 overflow-x-auto px-1" tabIndex={0} role="region" aria-label="Table, scrolls sideways">
+      <table className="w-full min-w-[440px] border-collapse text-[14px]">{children}</table>
     </div>
   ),
   thead: ({ children }) => <thead className="border-b-2 border-line-strong">{children}</thead>,
@@ -71,72 +73,99 @@ const MARKDOWN_COMPONENTS = {
 
 const ROLE_META = {
   user: { name: "You", bubble: "chat-bubble-user" },
-  system: { name: "Table Alert", bubble: "chat-bubble-system", label: "text-[#ffd6d6]" },
-  assistant: { name: "Joker Coach", bubble: "chat-bubble-assistant", label: "text-sky" },
+  system: { name: "Not sent", bubble: "chat-bubble-system", label: "text-[#ffd6d6]" },
+  assistant: { name: "Coach", bubble: "chat-bubble-assistant", label: "text-sky" },
 };
 
-export default function ChatMessage({ role, content, streaming, imagePreviews = [] }) {
+/** A small thumbnail that opens the full screenshot in a dialog. */
+function Screenshot({ src, index }) {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger asChild>
+        <button type="button" className="chat-thumb" aria-label={`Open screenshot ${index + 1}`}>
+          <img src={src} alt="" />
+        </button>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <Dialog.Content className="fixed inset-0 z-50 flex items-center justify-center p-4 outline-none sm:p-10">
+          <Dialog.Title className="sr-only">Screenshot {index + 1}</Dialog.Title>
+          <Dialog.Description className="sr-only">The screenshot you sent, at full size.</Dialog.Description>
+          <img src={src} alt={`Screenshot ${index + 1}`} className="max-h-full max-w-full rounded-control border-2 border-line object-contain" />
+          <Dialog.Close asChild>
+            <Button size="icon" className="absolute right-3 top-3" aria-label="Close">
+              <X />
+            </Button>
+          </Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+export default function ChatMessage({ role, content, label, streaming, imagePreviews = [], onRetry, retryDisabled }) {
   const isUser = role === "user";
   const isSystem = role === "system";
   const meta = ROLE_META[role] ?? ROLE_META.assistant;
   const showLoader = streaming && !content.trim();
 
   return (
-    <div className={cn("flex", isUser ? "justify-end" : "justify-start")}>
+    <div className={cn("flex", isUser ? "justify-end" : "justify-start")} aria-busy={streaming || undefined}>
       <div className={cn("min-w-0 max-w-[92%] sm:max-w-[80%]", isUser && "flex flex-col items-end")}>
         {!isUser ? (
           <p className={cn("pixel-font mb-2 flex items-center gap-2 text-[13px]", meta.label)}>
             {isSystem ? <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> : null}
             {meta.name}
-            {streaming && !showLoader ? <span className="text-ink-subtle">· Thinking</span> : null}
+            {streaming && !showLoader ? <span className="text-ink-subtle">is writing</span> : null}
           </p>
         ) : (
           <p className="sr-only">You said:</p>
         )}
 
-        <div className={cn("chat-bubble", meta.bubble)}>
-          {imagePreviews.length > 0 ? (
-            <div className={cn("mb-3 grid gap-2", imagePreviews.length === 1 ? "grid-cols-1" : "grid-cols-2")}>
-              {imagePreviews.map((preview, index) => (
-                <img
-                  key={`${preview}-${index}`}
-                  src={preview}
-                  alt={`Uploaded screenshot ${index + 1}`}
-                  className={cn(
-                    "max-h-[220px] w-full object-cover",
-                    imagePreviews.length === 3 && index === 0 && "col-span-2"
-                  )}
-                />
-              ))}
-            </div>
-          ) : null}
+        {isUser && imagePreviews.length > 0 ? (
+          <div className="mb-2 flex flex-wrap justify-end gap-2">
+            {imagePreviews.map((preview, index) => (
+              <Screenshot key={preview} src={preview} index={index} />
+            ))}
+          </div>
+        ) : null}
 
-          {showLoader ? (
-            <div className="flex items-center gap-3 py-1" role="status">
-              <span className="thinking-dots" aria-hidden="true">
-                <span className="thinking-dot" />
-                <span className="thinking-dot" />
-                <span className="thinking-dot" />
-              </span>
-              <span className="pixel-font text-[13px] text-gold">Reading the table</span>
-            </div>
-          ) : isUser ? (
-            <p className="reading-copy whitespace-pre-wrap text-[15px] leading-7 text-inherit">{content}</p>
-          ) : (
-            <div className="markdown-copy reading-copy text-[15px] leading-7 text-inherit">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN_COMPONENTS}>
-                {content}
-              </ReactMarkdown>
-              {streaming ? <span className="streaming-cursor" aria-hidden="true" /> : null}
-            </div>
-          )}
-
-          {isSystem ? (
-            <p className="terminal-copy mt-3 border-t border-white/10 pt-3 text-[12px] text-[#ffd6d6]">
-              Something interrupted the request. Retrying is safe.
-            </p>
-          ) : null}
-        </div>
+        {isUser && !content.trim() && !label ? null : (
+          <div className={cn("chat-bubble", meta.bubble)}>
+            {showLoader ? (
+              <div className="flex items-center gap-3 py-1" role="status">
+                <span className="thinking-dots" aria-hidden="true">
+                  <span className="thinking-dot" />
+                  <span className="thinking-dot" />
+                  <span className="thinking-dot" />
+                </span>
+                <span className="pixel-font text-[13px] text-gold">Reading the table</span>
+              </div>
+            ) : isUser ? (
+              <p className={cn("reading-copy whitespace-pre-wrap text-[15px] leading-7", label && "text-ink-muted")}>
+                {label ?? content}
+              </p>
+            ) : isSystem ? (
+              <div className="reading-copy text-[15px] leading-7">
+                <p>{content}</p>
+                <p className="mt-1 text-[13px] leading-5 text-[#ffd6d6]">Your question and screenshots are kept.</p>
+                {onRetry ? (
+                  <Button variant="ghost" size="sm" className="mt-3" onClick={onRetry} disabled={retryDisabled}>
+                    <RotateCcw />
+                    Try again
+                  </Button>
+                ) : null}
+              </div>
+            ) : (
+              <div className="markdown-copy reading-copy text-[15px] leading-7 text-inherit">
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN_COMPONENTS}>
+                  {content}
+                </ReactMarkdown>
+                {streaming ? <span className="streaming-cursor" aria-hidden="true" /> : null}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

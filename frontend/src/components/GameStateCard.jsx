@@ -104,7 +104,7 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
                   {joker.edition && joker.edition !== "base" ? (
                     <span
                       className={cn(
-                        "pixel-font mt-0.5 inline-block rounded-full px-1.5 py-0.5 text-[11px]",
+                        "pixel-font mt-0.5 inline-block rounded-full px-1.5 py-0.5 text-[12px]",
                         EDITION_CLASS[joker.edition] ?? EDITION_CLASS.negative
                       )}
                     >
@@ -175,7 +175,7 @@ function RunStat({ label, title, value, tone = "default" }) {
   const empty = value == null;
   return (
     <div className="flex flex-col items-center rounded-control border-2 border-line bg-black/25 px-1 pb-2 pt-2.5">
-      <dt className="pixel-font text-[11px] text-ink-subtle" title={title}>
+      <dt className="pixel-font text-[12px] text-ink-subtle" title={title}>
         {label}
         {title ? <span className="sr-only"> ({title})</span> : null}
       </dt>

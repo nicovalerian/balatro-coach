@@ -386,9 +386,42 @@
   }
 
   .chat-bubble-user {
-    border-color: rgb(255 241 177 / 0.55);
-    background: linear-gradient(180deg, #f2c237, #cc9517);
-    color: rgb(var(--gold-ink));
+    border-color: rgb(var(--gold) / 0.45);
+    background: linear-gradient(180deg, #2f2a1b, #231f15);
+    color: rgb(var(--ink));
+  }
+
+  .chat-thumb {
+    display: block;
+    overflow: hidden;
+    border: 2px solid rgb(var(--gold) / 0.45);
+    border-radius: var(--radius-control);
+    background: var(--surface-sunken);
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+
+  .chat-thumb img {
+    display: block;
+    height: 112px;
+    width: auto;
+    max-width: 200px;
+    object-fit: cover;
+  }
+
+  @media (max-width: 639px) {
+    .chat-thumb img {
+      height: 76px;
+      max-width: 132px;
+    }
+  }
+
+  .chat-thumb:hover {
+    border-color: rgb(var(--gold) / 0.9);
+  }
+
+  .chat-thumb:focus-visible {
+    outline: 2px solid rgb(var(--gold));
+    outline-offset: 3px;
   }
 
   .chat-bubble-assistant {
@@ -405,6 +438,12 @@
 
   .markdown-copy > :first-child {
     margin-top: 0;
+  }
+
+  /* The first paragraph is the verdict: give it more weight than the reasoning under it. */
+  .chat-bubble-assistant .markdown-copy > p:first-child {
+    color: rgb(var(--ink));
+    font-weight: 600;
   }
 
   .markdown-copy > :last-child {
@@ -459,17 +498,99 @@
   }
 
   .composer-shell:focus-within {
-    border-color: rgb(var(--gold) / 0.65);
+    border-color: rgb(var(--gold) / 0.8);
+    box-shadow: var(--shadow-raised), var(--highlight), 0 0 0 3px rgb(var(--gold) / 0.18);
+  }
+
+  .composer-thumb {
+    position: relative;
+    height: 60px;
+    width: 96px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface-sunken);
+  }
+
+  .composer-thumb img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+
+  /* The visible X is small, the hit area is 44px. */
+  .composer-thumb-remove {
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    display: flex;
+    height: 44px;
+    width: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .composer-thumb-remove > span {
+    display: flex;
+    height: 22px;
+    width: 22px;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgb(255 228 228 / 0.6);
+    border-radius: 999px;
+    background: #a82222;
+    color: #fff;
+  }
+
+  .composer-thumb-remove:focus-visible {
+    outline: none;
+  }
+
+  .composer-thumb-remove:focus-visible > span {
+    outline: 2px solid rgb(var(--gold));
+    outline-offset: 2px;
+  }
+
+  .drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 0.7);
+    pointer-events: none;
+  }
+
+  .drop-overlay > div {
+    border: 3px dashed rgb(var(--gold) / 0.9);
+    border-radius: var(--radius-panel);
+    background: rgb(var(--gold) / 0.08);
+    padding: 2.5rem 3rem;
+  }
+
+  /* Touch screens get 44px targets on the small buttons and chips. */
+  @media (pointer: coarse) {
+    .action-button-sm,
+    .prompt-chip {
+      min-height: 44px;
+    }
+
+    .action-button-icon.action-button-sm {
+      width: 44px;
+    }
   }
 
   .composer-textarea {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     min-height: 48px;
     border: 0;
     border-radius: var(--radius-control);
     background: transparent;
     padding: 0.625rem 0.75rem;
     color: rgb(var(--ink));
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.6;
     box-shadow: none;
   }

@@ -102,7 +102,7 @@ function PromptInputTextarea({ className, onKeyDown, disableAutosize = false, ..
         setValue?.(event.target.value);
       }}
       onKeyDown={handleKeyDown}
-      className={cn("composer-textarea terminal-copy", className)}
+      className={cn("composer-textarea", className)}
       rows={1}
       disabled={disabled}
       {...props}
