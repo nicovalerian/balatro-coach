@@ -46,25 +46,50 @@ const QUICK_PROMPTS = [
   "Can this line survive the next blind?",
 ];
 
-const STARTER_MESSAGES = [
-  {
-    id: "starter-1",
-    role: "assistant",
-    content:
-      "Upload up to **3 screenshots** from your blind, hand, or shop and ask what to do next. I'll help with score math, joker order, shop buys, and survival lines.",
-  },
-  {
-    id: "starter-2",
-    role: "user",
-    content: "What kind of coaching can you give me?",
-  },
-  {
-    id: "starter-3",
-    role: "assistant",
-    content:
-      "**Recommended use:** ask one concrete question at a time.\n\n- Blind survival and best line this hand\n- Joker order and scoring sequence\n- Shop buys, sells, rerolls, and economy\n- Highest score line from the current board",
-  },
+const STARTERS = [
+  { title: "Best play this hand", detail: "Which cards to play or discard to clear the blind.", prompt: "What's the best play with this hand?" },
+  { title: "Joker order", detail: "Where each joker should sit for the highest score.", prompt: "How do I arrange my jokers here?" },
+  { title: "Shop decision", detail: "What to buy, sell or reroll, and what it does to interest.", prompt: "What's the best buy in this shop?" },
+  { title: "Can I survive?", detail: "Whether this build beats the next blind or boss.", prompt: "Can this line survive the next blind?" },
 ];
+
+/** First screen: what the coach needs, and four ways to start. */
+function EmptyState({ onPick, onAddScreenshots }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <m.div
+      className="mx-auto flex w-full max-w-[720px] flex-col gap-6 py-4 sm:py-10"
+      initial={reduceMotion ? false : dealIn.initial}
+      animate={dealIn.animate}
+      transition={{ ...SPRING, delay: 0.1 }}
+    >
+      <div>
+        <h2 className="pixel-font text-[22px] text-gold sm:text-[26px]">Show me your run</h2>
+        <p className="reading-copy mt-3 max-w-[60ch] text-[15px] leading-7 text-ink-muted">
+          Add up to 3 screenshots of your hand, the blind or the shop. I read the ante, money,
+          hands, discards and jokers from them, then answer with the math behind the advice.
+        </p>
+        <Button variant="primary" className="mt-5" onClick={onAddScreenshots}>
+          <ImagePlus />
+          Add screenshots
+        </Button>
+      </div>
+      <div>
+        <p className="pixel-font mb-3 text-[13px] text-ink-subtle">Or start with a question</p>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {STARTERS.map((starter) => (
+            <li key={starter.title}>
+              <button type="button" className="starter-card" onClick={() => onPick(starter.prompt)}>
+                <span className="pixel-font block text-[14px] text-gold-soft">{starter.title}</span>
+                <span className="reading-copy mt-1.5 block text-[13px] leading-5 text-ink-muted">{starter.detail}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </m.div>
+  );
+}
 
 const EMPTY_GAME_STATE = {
   screen_type: "waiting",
@@ -114,8 +139,8 @@ function SidebarPanel({ gameState, handSettings, updateHandSetting, mobile = fal
             ) : null}
           </div>
         </div>
-        <Description className="terminal-copy mt-3 text-[12px] leading-6 text-ink-muted">
-          Quick reminders, synergy targets, and hand values update here as screenshots are analyzed.
+        <Description className="sr-only">
+          The run as read from your latest screenshots: ante, money, hands, discards, jokers and hand levels.
         </Description>
       </div>
       <div className="mt-3 min-h-0 flex-1 overflow-y-auto border-t-2 border-white/[0.06] px-5 pb-5 pt-2">
@@ -141,15 +166,15 @@ function SuitMark() {
   );
 }
 
-function MessageList({ items, staggered = false }) {
+function MessageList({ items }) {
   const reduceMotion = useReducedMotion();
 
-  return items.map((message, index) => (
+  return items.map((message) => (
     <m.div
       key={message.id}
       initial={reduceMotion ? false : dealIn.initial}
       animate={dealIn.animate}
-      transition={{ ...SPRING, delay: staggered ? 0.12 + index * 0.08 : 0 }}
+      transition={SPRING}
     >
       <ChatMessage
         role={message.role}
@@ -262,13 +287,15 @@ export default function App() {
                   </Sheet>
 
                   <Button
+                    size="icon"
                     className="hidden xl:inline-flex"
                     aria-controls="game-state-sidebar"
                     aria-expanded={sidebarVisible}
+                    aria-label={sidebarVisible ? "Hide game state" : "Show game state"}
+                    title={sidebarVisible ? "Hide game state" : "Show game state"}
                     onClick={() => setSidebarVisible((value) => !value)}
                   >
                     {sidebarVisible ? <PanelLeftClose /> : <PanelLeftOpen />}
-                    {sidebarVisible ? "Hide Sidebar" : "Show Sidebar"}
                   </Button>
 
                   <SuitMark />
@@ -297,12 +324,12 @@ export default function App() {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                       >
-                        <Button variant="danger" size="icon" className="sm:hidden" onClick={clearChat} aria-label="Clear chat">
+                        <Button size="icon" className="sm:hidden" onClick={clearChat} aria-label="New chat">
                           <RotateCcw />
                         </Button>
-                        <Button variant="danger" className="hidden sm:inline-flex" onClick={clearChat}>
+                        <Button className="hidden sm:inline-flex" onClick={clearChat}>
                           <RotateCcw />
-                          Clear Chat
+                          New Chat
                         </Button>
                       </m.div>
                     ) : null}
@@ -310,15 +337,39 @@ export default function App() {
                 </div>
               </header>
 
-              <ChatContainerRoot key={isEmpty ? "intro" : "conversation"} className="flex-1">
-                <ChatContainerFollow signal={userMessageCount} />
-                <ChatContainerContent className="mx-auto max-w-[920px] gap-5 px-3 py-5 sm:px-6 lg:px-8">
-                  {isEmpty ? <MessageList items={STARTER_MESSAGES} staggered /> : <MessageList items={messages} />}
-                </ChatContainerContent>
-                <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-                  <ScrollButton className="pointer-events-auto" />
+              {gameState && (gameState.ante != null || gameState.resources?.money != null) ? (
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(true)}
+                  className="pixel-font flex min-h-11 items-center gap-4 border-b-2 border-white/[0.06] bg-black/30 px-4 text-[13px] text-ink-muted xl:hidden"
+                  aria-label="Open game state panel"
+                >
+                  {gameState.ante != null ? <span>Ante <b className="font-normal text-ink">{gameState.ante}</b></span> : null}
+                  {gameState.resources?.money != null ? <span className="text-gold">${gameState.resources.money}</span> : null}
+                  {gameState.resources?.hands != null ? <span>Hands <b className="font-normal text-[#7cc4ff]">{gameState.resources.hands}</b></span> : null}
+                  {gameState.resources?.discards != null ? <span>Disc. <b className="font-normal text-[#ff8f84]">{gameState.resources.discards}</b></span> : null}
+                  {gameState.jokers?.length ? <span className="ml-auto">{gameState.jokers.length} jokers</span> : null}
+                </button>
+              ) : null}
+
+              {isEmpty ? (
+                // A plain scroller: the chat container sticks to the bottom, which would hide the heading on phones.
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                  <div className="mx-auto max-w-[920px] px-3 py-5 sm:px-6 lg:px-8">
+                    <EmptyState onPick={handlePrompt} onAddScreenshots={() => setAttachmentsOpen(true)} />
+                  </div>
                 </div>
-              </ChatContainerRoot>
+              ) : (
+                <ChatContainerRoot className="flex-1">
+                  <ChatContainerFollow signal={userMessageCount} />
+                  <ChatContainerContent className="mx-auto max-w-[920px] gap-5 px-3 py-5 sm:px-6 lg:px-8">
+                    <MessageList items={messages} />
+                  </ChatContainerContent>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+                    <ScrollButton className="pointer-events-auto" />
+                  </div>
+                </ChatContainerRoot>
+              )}
 
               <div className="border-t-2 border-white/[0.06] bg-black/20 px-3 pb-3 pt-3 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-[920px]">

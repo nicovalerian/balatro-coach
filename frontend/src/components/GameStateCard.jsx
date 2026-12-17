@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { ChevronDown, CircleHelp } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Disclosure, DisclosureContent, DisclosureTrigger } from "@/components/ui/disclosure";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -56,31 +55,74 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
   const synergyTargets = sidebar.synergy_targets ?? [];
   const jokers = state.jokers ?? [];
   const resources = state.resources ?? {};
-
-  const hasSummary =
-    state.ante != null ||
-    state.confidence != null ||
-    state.low_confidence ||
-    resources.hands != null ||
-    resources.discards != null ||
-    resources.money != null;
+  const hasRead = state.screen_type && state.screen_type !== "waiting";
+  const leveled = (handSettings ?? []).filter((hand) => hand.level > 1).length;
 
   return (
     <div className="divide-y-2 divide-white/[0.06]">
-      {hasSummary ? (
-        <div className="flex flex-wrap gap-2 pb-4">
-          {state.ante != null ? <Stat label="Ante" value={state.ante} /> : null}
-          {state.confidence != null ? (
-            <Stat value={`${Math.round((state.confidence ?? 0) * 100)}%`} suffix="read" />
-          ) : null}
-          {state.low_confidence ? <Stat tone="red" label="Low confidence" /> : null}
-          {resources.hands != null ? <Stat label="Hands" value={resources.hands} /> : null}
-          {resources.discards != null ? <Stat label="Discards" value={resources.discards} /> : null}
-          {resources.money != null ? <Stat tone="gold" value={`$${resources.money}`} /> : null}
-        </div>
-      ) : null}
+      <div className="pb-4">
+        <dl className="grid grid-cols-4 gap-2">
+          <RunStat label="Ante" value={state.ante} />
+          <RunStat label="Money" value={resources.money != null ? `$${resources.money}` : null} tone="gold" />
+          <RunStat label="Hands" value={resources.hands} tone="chips" />
+          <RunStat label="Disc." title="Discards" value={resources.discards} tone="mult" />
+        </dl>
+        {state.low_confidence ? (
+          <p className="terminal-copy mt-3 rounded-control border border-suit-heart/40 bg-suit-heart/10 px-3 py-2 text-[12px] leading-5 text-[#ffd6d6]">
+            Low confidence read. Check the numbers above before acting on advice.
+          </p>
+        ) : state.confidence != null ? (
+          <p className="reading-copy mt-2.5 text-[12px] text-ink-subtle">
+            Read from your screenshot, {Math.round(state.confidence * 100)}% confidence.
+          </p>
+        ) : (
+          <p className="reading-copy mt-2.5 text-[12px] text-ink-subtle">Upload a screenshot to fill these in.</p>
+        )}
+      </div>
 
-      <Section title="Run Brief">
+      <div className="py-4">
+        <h3 className="panel-label flex items-baseline justify-between">
+          Jokers
+          {jokers.length > 0 ? (
+            <span className="pixel-font text-[12px] text-ink-subtle">Left to right</span>
+          ) : null}
+        </h3>
+        {jokers.length > 0 ? (
+          <ol className="mt-3 grid grid-cols-2 gap-2">
+            {jokers.map((joker, i) => (
+              <li
+                key={`${joker.name}-${i}`}
+                className="flex min-w-0 items-center gap-2 rounded-control border-2 border-line bg-black/25 px-2.5 py-2"
+              >
+                <span className="pixel-font flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] bg-gold/15 text-[12px] text-gold">
+                  {i + 1}
+                </span>
+                <span className="min-w-0">
+                  <span className="reading-copy block break-words text-[13px] font-semibold leading-4 text-ink">
+                    {joker.name ?? "Unknown Joker"}
+                  </span>
+                  {joker.edition && joker.edition !== "base" ? (
+                    <span
+                      className={cn(
+                        "pixel-font mt-0.5 inline-block rounded-full px-1.5 py-0.5 text-[11px]",
+                        EDITION_CLASS[joker.edition] ?? EDITION_CLASS.negative
+                      )}
+                    >
+                      {joker.edition}
+                    </span>
+                  ) : null}
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="reading-copy mt-2.5 text-[12px] leading-5 text-ink-subtle">
+            {hasRead ? "No jokers found on this screen." : "Your jokers show here, in scoring order."}
+          </p>
+        )}
+      </div>
+
+      <Section title="Run Brief" defaultOpen={hasRead}>
         <ul className="space-y-2">
           {reminders.map((item) => (
             <Bullet key={item} className="text-ink-muted" pip="bg-gold">
@@ -88,41 +130,25 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
             </Bullet>
           ))}
         </ul>
-      </Section>
-
-      <Section title="Jokers To Watch">
-        {jokers.length > 0 ? (
-          <ul className="mb-4 space-y-1.5">
-            {jokers.map((joker, i) => (
-              <li key={`${joker.name}-${i}`} className="terminal-copy flex items-center gap-2 text-[12px] leading-6 text-ink">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-[1px] bg-gold" aria-hidden="true" />
-                <span className="min-w-0 truncate">{joker.name ?? "Unknown Joker"}</span>
-                {joker.edition && joker.edition !== "base" ? (
-                  <span
-                    className={cn(
-                      "pixel-font shrink-0 rounded-full px-2 py-1 text-[12px]",
-                      EDITION_CLASS[joker.edition] ?? EDITION_CLASS.negative
-                    )}
-                  >
-                    {joker.edition}
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : null}
         {synergyTargets.length > 0 ? (
-          <ul className="space-y-2">
-            {synergyTargets.map((item) => (
-              <Bullet key={item} className="text-[#d6e8ff]" pip="bg-sky">
-                {item}
-              </Bullet>
-            ))}
-          </ul>
+          <>
+            <h4 className="pixel-font mb-2 mt-4 text-[12px] text-sky">Look for</h4>
+            <ul className="space-y-2">
+              {synergyTargets.map((item) => (
+                <Bullet key={item} className="text-[#d6e8ff]" pip="bg-sky">
+                  {item}
+                </Bullet>
+              ))}
+            </ul>
+          </>
         ) : null}
       </Section>
 
-      <Section title="Hand Settings" defaultOpen help={HAND_HELP}>
+      <Section
+        title="Hand Levels"
+        meta={leveled > 0 ? `${leveled} leveled` : null}
+        help={HAND_HELP}
+      >
         <ul className="divide-y divide-white/[0.06]">
           {(handSettings ?? []).map((hand, index) => (
             <HandRow
@@ -138,20 +164,32 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
   );
 }
 
-function Stat({ label, value, suffix, tone = "default" }) {
+const STAT_TONE = {
+  default: "text-ink",
+  gold: "text-gold",
+  chips: "text-[#7cc4ff]",
+  mult: "text-[#ff8f84]",
+};
+
+function RunStat({ label, title, value, tone = "default" }) {
+  const empty = value == null;
   return (
-    <Badge tone={tone} className="terminal-copy gap-1.5">
-      {label ? <span className={value != null ? "text-ink-muted" : undefined}>{label}</span> : null}
-      {value != null ? <span className="font-semibold tabular-nums">{value}</span> : null}
-      {suffix ? <span className="text-ink-muted">{suffix}</span> : null}
-    </Badge>
+    <div className="flex flex-col items-center rounded-control border-2 border-line bg-black/25 px-1 pb-2 pt-2.5">
+      <dt className="pixel-font text-[11px] text-ink-subtle" title={title}>
+        {label}
+        {title ? <span className="sr-only"> ({title})</span> : null}
+      </dt>
+      <dd className={cn("pixel-font mt-1.5 text-[22px] tabular-nums", empty ? "text-ink-subtle" : STAT_TONE[tone])}>
+        {empty ? "-" : value}
+      </dd>
+    </div>
   );
 }
 
 function Bullet({ children, className, pip }) {
   return (
-    <li className={cn("terminal-copy flex gap-2.5 text-[12px] leading-6", className)}>
-      <span className={cn("mt-[9px] h-1.5 w-1.5 shrink-0 rounded-[1px]", pip)} aria-hidden="true" />
+    <li className={cn("reading-copy flex gap-2.5 text-[13px] leading-5", className)}>
+      <span className={cn("mt-[7px] h-1.5 w-1.5 shrink-0 rounded-[1px]", pip)} aria-hidden="true" />
       <span>{children}</span>
     </li>
   );
@@ -247,13 +285,14 @@ function HandRow({ hand, onLevelChange, onTimesPlayedChange }) {
   );
 }
 
-function Section({ title, defaultOpen = false, help, children }) {
+function Section({ title, defaultOpen = false, help, meta, children }) {
   return (
     <Disclosure open={defaultOpen} className="py-2">
       <div className="-mx-2 flex items-center gap-1">
         <DisclosureTrigger>
           <button type="button" className="section-trigger">
             <span className="panel-label">{title}</span>
+            {meta ? <span className="pixel-font ml-auto mr-1 text-[12px] text-gold-soft">{meta}</span> : null}
             <ChevronDown className="h-4 w-4" aria-hidden="true" />
           </button>
         </DisclosureTrigger>

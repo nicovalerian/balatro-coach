@@ -59,7 +59,7 @@ const MARKDOWN_COMPONENTS = {
   ),
   table: ({ children }) => (
     <div className="mb-3 overflow-x-auto">
-      <table className="w-full border-collapse text-[12px]">{children}</table>
+      <table className="w-full border-collapse text-[14px]">{children}</table>
     </div>
   ),
   thead: ({ children }) => <thead className="border-b-2 border-line-strong">{children}</thead>,
@@ -121,9 +121,9 @@ export default function ChatMessage({ role, content, streaming, imagePreviews = 
               <span className="pixel-font text-[13px] text-gold">Reading the table</span>
             </div>
           ) : isUser ? (
-            <p className="terminal-copy whitespace-pre-wrap text-[13px] leading-6 text-inherit">{content}</p>
+            <p className="reading-copy whitespace-pre-wrap text-[15px] leading-7 text-inherit">{content}</p>
           ) : (
-            <div className="markdown-copy terminal-copy text-[13px] leading-6 text-inherit">
+            <div className="markdown-copy reading-copy text-[15px] leading-7 text-inherit">
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN_COMPONENTS}>
                 {content}
               </ReactMarkdown>

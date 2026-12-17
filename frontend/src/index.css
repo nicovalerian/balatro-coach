@@ -186,6 +186,19 @@
     font-smooth: never;
   }
 
+  /* Long-form advice reads better in a proportional face; numbers stay aligned. */
+  .reading-copy {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .reading-copy code,
+  .reading-copy pre {
+    font-family: "JetBrains Mono Variable", "JetBrains Mono", "SFMono-Regular", monospace;
+  }
+
   .terminal-copy {
     font-family: "JetBrains Mono Variable", "JetBrains Mono", "SFMono-Regular", monospace;
     letter-spacing: 0;
@@ -497,6 +510,30 @@
   }
 
   /* ─── Uploader ─────────────────────────────────────────────────────── */
+  .starter-card {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--surface-raised);
+    box-shadow: var(--highlight);
+    padding: 0.875rem 1rem;
+    text-align: left;
+    transition:
+      border-color var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+  }
+
+  .starter-card:hover {
+    border-color: rgb(var(--gold) / 0.45);
+    transform: translateY(-1px);
+  }
+
+  .starter-card:active {
+    transform: translateY(0);
+  }
+
   .upload-dropzone {
     border: 2px dashed rgb(var(--gold) / 0.45);
     border-radius: var(--radius-panel);
