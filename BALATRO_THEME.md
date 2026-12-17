@@ -1,14 +1,16 @@
 # Balatro Coach UI theme
 
-The app uses the Hallmark "Console" theme (graphite colourway). The tokens and the stamp
-comment are at the top of `frontend/src/index.css`.
+A fan tool that should feel at home next to the game, drawn entirely in CSS (no game art).
+Tokens are at the top of `frontend/src/index.css`.
 
-- Ground: graphite in three steps (`--paper`, `--paper-2`, `--paper-3`), 1px hairline rules,
-  10px panel radius and 6px on controls. No shadows, gradients or glow.
-- Type: Host Grotesk 400/500 for everything a person reads; Atkinson Hyperlegible Mono
-  (`.measured`) only for values read from the game: ante, money, hands, discards,
-  chips x mult, levels, confidence.
-- Two meanings, never swapped: amber (`--accent`) is the person (your messages, the one
-  primary button, a hand level you set); cool blue (`--cool`) is a reading from the screenshot.
-  `--ok` and `--bad` are for status only (a failed send, a low-confidence read).
-- Motion is state only: a new message fades in; nothing lifts, scales or reveals.
+- **Background:** a slow red and blue paint swirl (`body::before`) with faint scanlines and a
+  vignette (`body::after`). It stops under reduced motion.
+- **Panels:** slate (`--paper-2`), a lighter 2px rim and a hard shadow straight down, no blur.
+  Insets (`--paper-3`) hold stats, jokers and replies.
+- **Type:** the m6x11plus pixel face (by Daniel Linssen, free to use with credit) for headings,
+  labels, numbers and buttons, kept on its size grid (16, 22, 33px). Long advice and the
+  composer use Host Grotesk so they stay easy to read.
+- **Colour means what it means in a run:** chips blue (`--chips`), mult red (`--mult`), money
+  gold (`--money`), ante orange (`--orange`). A hand's score is a blue box and a red box.
+- **Buttons:** solid fills with a ledge they press into. Blue plays (Send, Add screenshots),
+  orange helps (Screenshots), red stops (Stop, New chat), slate for the rest.

@@ -67,6 +67,10 @@ module.exports = {
         bad: { DEFAULT: rgb("bad"), soft: rgb("bad-soft") },
         paper: { DEFAULT: rgb("paper"), 2: rgb("paper-2"), 3: rgb("paper-3") },
         control: rgb("control"),
+        money: rgb("money"),
+        orange: rgb("orange"),
+        "chips-text": rgb("chips-text"),
+        "mult-text": rgb("mult-text"),
       },
       borderRadius: {
         shell: "var(--radius-shell)",
@@ -78,7 +82,8 @@ module.exports = {
       },
       fontFamily: {
         sans: ["Host Grotesk", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["Atkinson Hyperlegible Mono", "ui-monospace", "monospace"],
+        mono: ["ui-monospace", "SFMono-Regular", "monospace"],
+        pixel: ["M6x11plus", "Host Grotesk", "monospace"],
       },
       transitionTimingFunction: {
         out: "var(--ease-out)",

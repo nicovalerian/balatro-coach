@@ -51,7 +51,7 @@ function EmptyState({ onPick, onAddScreenshots }) {
   return (
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-8 py-4 sm:py-10">
       <div>
-        <h2 className="text-[28px] leading-[1.05] tracking-[-0.03em] text-ink sm:text-[36px]">Show me your run</h2>
+        <h2 className="pixel-font text-[33px] leading-none text-ink sm:text-[44px]">Show me your run</h2>
         <p className="mt-3 max-w-[60ch] text-[16px] leading-[1.55] text-ink-muted">
           Add up to 3 screenshots of your hand, the blind or the shop. I read the ante, money,
           hands, discards and jokers from them, then answer with the math behind the advice.
@@ -62,13 +62,13 @@ function EmptyState({ onPick, onAddScreenshots }) {
         </Button>
       </div>
       <div>
-        <p className="mb-3 text-[14px] font-medium text-ink-subtle">Or start with a question</p>
+        <p className="pixel-font mb-3 text-[22px] text-ink-subtle">Or start with a question</p>
         <ul className="starter-grid">
           {STARTERS.map((starter) => (
             <li key={starter.title}>
               <button type="button" className="starter-card" onClick={() => onPick(starter.prompt)}>
-                <span className="block text-[15px] font-medium text-ink">{starter.title}</span>
-                <span className="mt-1 block text-[14px] leading-5 text-ink-subtle">{starter.detail}</span>
+                <span className="pixel-font block text-[22px] leading-none text-money">{starter.title}</span>
+                <span className="mt-2 block text-[14px] leading-5 text-ink-muted">{starter.detail}</span>
               </button>
             </li>
           ))}
@@ -112,7 +112,7 @@ function SidebarPanel({ gameState, handSettings, updateHandSetting, mobile = fal
           <Title className="panel-label">Game state</Title>
           <div className="flex items-center gap-2">
             {state.screen_type && state.screen_type !== "waiting" ? (
-              <span className="text-[13px] text-ink-subtle first-letter:uppercase">{state.screen_type} screen</span>
+              <span className="pixel-font text-[16px] text-orange first-letter:uppercase">{state.screen_type} screen</span>
             ) : null}
             {mobile ? (
               <SheetClose asChild>
@@ -127,7 +127,7 @@ function SidebarPanel({ gameState, handSettings, updateHandSetting, mobile = fal
           The run as read from your latest screenshots: ante, money, hands, discards, jokers and hand levels.
         </Description>
       </div>
-      <div className="mt-3 min-h-0 flex-1 overflow-y-auto border-t border-line px-5 pb-5 pt-2">
+      <div className="mt-3 min-h-0 flex-1 overflow-y-auto border-t-2 border-line px-5 pb-5 pt-2">
         <GameStateCard state={state} handSettings={handSettings} updateHandSetting={updateHandSetting} />
       </div>
     </div>
@@ -283,8 +283,8 @@ export default function App() {
           {dragging ? (
             <div className="drop-overlay" aria-hidden="true">
               <div>
-                <p className="text-[22px] font-medium text-ink">Drop to add</p>
-                <p className="mt-2 text-[14px] text-ink-muted">Up to <span className="measured">{MAX_FILES}</span> screenshots</p>
+                <p className="pixel-font text-[33px] text-money">Drop to add</p>
+                <p className="mt-2 text-[14px] text-ink-muted">Up to {MAX_FILES} screenshots</p>
               </div>
             </div>
           ) : null}
@@ -314,8 +314,8 @@ export default function App() {
               ) : null}
             </AnimatePresence>
 
-            <main className="terminal-shell flex min-w-0 flex-1 flex-col overflow-hidden rounded-none border-0 xl:rounded-shell xl:border">
-              <header className="flex items-center justify-between gap-3 border-b border-line px-3 py-3 sm:px-6 sm:py-3.5">
+            <main className="terminal-shell flex min-w-0 flex-1 flex-col overflow-hidden rounded-none border-0 xl:rounded-shell xl:border-2">
+              <header className="flex items-center justify-between gap-3 border-b-2 border-line bg-paper-3/60 px-3 py-3 sm:px-6 sm:py-3.5">
                 <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
                     <SheetTrigger asChild>
@@ -346,15 +346,15 @@ export default function App() {
                   </Button>
 
                   <div className="min-w-0">
-                    <h1 className="truncate text-[19px] leading-tight tracking-[-0.02em] text-ink sm:text-[21px]">Balatro Coach</h1>
-                    <p className="mt-0.5 hidden max-w-2xl truncate text-[13px] text-ink-subtle sm:block">
+                    <h1 className="pixel-font truncate text-[22px] leading-none text-ink sm:text-[33px]">Balatro <span className="text-mult-text">Coach</span></h1>
+                    <p className="mt-1.5 hidden max-w-2xl truncate text-[13px] text-ink-subtle sm:block">
                       Coaching for blind survival, shop choices, score math, and joker order.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-                  <span className="sr-only text-[13px] text-ink-subtle sm:not-sr-only" role="status">
+                  <span className="pixel-font sr-only text-[16px] text-ink-subtle sm:not-sr-only" role="status">
                     {isLoading ? "Reading your run" : "Ready"}
                   </span>
 
@@ -367,10 +367,10 @@ export default function App() {
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.12 }}
                       >
-                        <Button size="icon" className="sm:hidden" onClick={clearChat} aria-label="New chat">
+                        <Button variant="danger" size="icon" className="sm:hidden" onClick={clearChat} aria-label="New chat">
                           <RotateCcw />
                         </Button>
-                        <Button className="hidden sm:inline-flex" onClick={clearChat}>
+                        <Button variant="danger" className="hidden sm:inline-flex" onClick={clearChat}>
                           <RotateCcw />
                           New chat
                         </Button>
@@ -384,14 +384,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setSidebarOpen(true)}
-                  className="flex min-h-11 items-center gap-4 border-b border-line bg-paper-3 px-4 text-[13px] text-ink-subtle xl:hidden"
+                  className="pixel-font flex min-h-11 items-center gap-4 border-b-2 border-line bg-paper-3 px-4 text-[16px] text-ink-subtle xl:hidden"
                 >
                   <span className="sr-only">Game state:</span>
-                  {gameState.ante != null ? <span>Ante <b className="measured font-normal text-cool">{gameState.ante}</b></span> : null}
-                  {gameState.resources?.money != null ? <span>Money <b className="measured font-normal text-cool">${gameState.resources.money}</b></span> : null}
-                  {gameState.resources?.hands != null ? <span>Hands <b className="measured font-normal text-cool">{gameState.resources.hands}</b></span> : null}
-                  {gameState.resources?.discards != null ? <span>Discards <b className="measured font-normal text-cool">{gameState.resources.discards}</b></span> : null}
-                  {gameState.jokers?.length ? <span className="ml-auto"><b className="measured font-normal text-cool">{gameState.jokers.length}</b> jokers</span> : null}
+                  {gameState.ante != null ? <span>Ante <b className="font-normal text-orange">{gameState.ante}</b></span> : null}
+                  {gameState.resources?.money != null ? <b className="font-normal text-money">${gameState.resources.money}</b> : null}
+                  {gameState.resources?.hands != null ? <span>Hands <b className="font-normal text-chips-text">{gameState.resources.hands}</b></span> : null}
+                  {gameState.resources?.discards != null ? <span>Discards <b className="font-normal text-mult-text">{gameState.resources.discards}</b></span> : null}
+                  {gameState.jokers?.length ? <span className="ml-auto"><b className="font-normal text-ink">{gameState.jokers.length}</b> jokers</span> : null}
                 </button>
               ) : null}
 
@@ -414,7 +414,7 @@ export default function App() {
                 </ChatContainerRoot>
               )}
 
-              <div className="border-t border-line px-3 pb-3 pt-3 sm:px-6 lg:px-8">
+              <div className="border-t-2 border-line bg-paper-3/60 px-3 pb-3 pt-3 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-[920px]">
                   <PromptInput
                     value={input}
@@ -445,6 +445,7 @@ export default function App() {
                     <PromptInputActions className="justify-between px-1 pb-1 pt-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <Button
+                          variant="secondary"
                           size="sm"
                           onClick={openPicker}
                           disabled={imageFiles.length >= MAX_FILES}
@@ -479,7 +480,7 @@ export default function App() {
                       </div>
 
                       {isLoading ? (
-                        <Button size="sm" onClick={stop}>
+                        <Button variant="danger" size="sm" onClick={stop}>
                           <Square className="fill-current" />
                           Stop
                         </Button>

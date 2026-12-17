@@ -41,40 +41,40 @@ const MARKDOWN_COMPONENTS = {
   strong: ({ children }) => <strong>{applyToChildren(children)}</strong>,
   em: ({ children }) => <em>{applyToChildren(children)}</em>,
   a: ({ children, href }) => (
-    <a href={href} target="_blank" rel="noreferrer" className="text-ink underline decoration-line-strong underline-offset-4 hover:text-amber">
+    <a href={href} target="_blank" rel="noreferrer" className="text-chips-text underline underline-offset-4 hover:text-money">
       {children}
     </a>
   ),
   code: ({ inline, children }) =>
     inline ? (
-      <code className="rounded-sm border border-line bg-paper-3 px-1.5 py-0.5 text-[13px] text-cool">{children}</code>
+      <code className="rounded-sm bg-paper px-1.5 py-0.5 text-[13px] text-money">{children}</code>
     ) : (
-      <pre className="mb-3 overflow-x-auto rounded-control border border-line bg-paper-3 px-4 py-3 text-[13px] leading-6 text-ink">
+      <pre className="mb-3 overflow-x-auto rounded-control bg-paper px-4 py-3 text-[13px] leading-6 text-ink">
         <code>{children}</code>
       </pre>
     ),
-  h1: ({ children }) => <h1 className="mb-3 mt-5 text-[19px] text-ink">{children}</h1>,
-  h2: ({ children }) => <h2 className="mb-2 mt-5 text-[17px] text-ink">{children}</h2>,
-  h3: ({ children }) => <h3 className="mb-2 mt-4 text-[15px] text-ink">{children}</h3>,
+  h1: ({ children }) => <h1 className="pixel-font mb-3 mt-5 text-[33px] leading-none text-money">{children}</h1>,
+  h2: ({ children }) => <h2 className="pixel-font mb-2 mt-5 text-[22px] leading-none text-money">{children}</h2>,
+  h3: ({ children }) => <h3 className="pixel-font mb-2 mt-4 text-[22px] leading-none text-chips-text">{children}</h3>,
   blockquote: ({ children }) => (
-    <blockquote className="mb-3 border-l border-line-strong pl-4 text-ink-muted">{children}</blockquote>
+    <blockquote className="mb-3 border-l-4 border-money pl-4 text-ink-muted">{children}</blockquote>
   ),
   table: ({ children }) => (
     <div className="-mx-1 mb-3 overflow-x-auto px-1" tabIndex={0} role="region" aria-label="Table, scrolls sideways">
       <table className="w-full min-w-[440px] border-collapse text-[14px]">{children}</table>
     </div>
   ),
-  thead: ({ children }) => <thead className="border-b border-line-strong">{children}</thead>,
+  thead: ({ children }) => <thead className="border-b-2 border-line-strong">{children}</thead>,
   tbody: ({ children }) => <tbody>{children}</tbody>,
   tr: ({ children }) => <tr className="border-b border-line last:border-0">{children}</tr>,
-  th: ({ children }) => <th className="px-3 py-2 text-left text-[13px] font-medium text-ink-subtle">{children}</th>,
+  th: ({ children }) => <th className="pixel-font px-3 py-2 text-left text-[16px] font-normal text-money">{children}</th>,
   td: ({ children }) => <td className="px-3 py-2 text-ink-muted">{applyToChildren(children)}</td>,
 };
 
 const ROLE_META = {
   user: { name: "You", bubble: "chat-bubble-user" },
-  system: { name: "Not sent", bubble: "chat-bubble-system", label: "text-bad" },
-  assistant: { name: "Coach", bubble: "chat-bubble-assistant", label: "text-ink-subtle" },
+  system: { name: "Not sent", bubble: "chat-bubble-system", label: "text-mult-text" },
+  assistant: { name: "Coach", bubble: "chat-bubble-assistant", label: "text-money" },
 };
 
 /** A small thumbnail that opens the full screenshot in a dialog. */
@@ -113,10 +113,10 @@ export default function ChatMessage({ role, content, label, streaming, imagePrev
     <div className={cn("flex", isUser ? "justify-end" : "justify-start")} aria-busy={streaming || undefined}>
       <div className={cn("min-w-0 max-w-[92%] sm:max-w-[80%]", isUser && "flex flex-col items-end")}>
         {!isUser ? (
-          <p className={cn("mb-1.5 flex items-center gap-2 text-[13px] font-medium", meta.label)}>
+          <p className={cn("pixel-font mb-2 flex items-center gap-2 text-[22px] leading-none", meta.label)}>
             {isSystem ? <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> : null}
             {meta.name}
-            {streaming && !showLoader ? <span className="font-normal text-ink-subtle">is writing</span> : null}
+            {streaming && !showLoader ? <span className="text-[16px] text-ink-subtle">is writing</span> : null}
           </p>
         ) : (
           <p className="sr-only">You said:</p>
@@ -139,7 +139,7 @@ export default function ChatMessage({ role, content, label, streaming, imagePrev
                   <span className="thinking-dot" />
                   <span className="thinking-dot" />
                 </span>
-                <span className="text-[14px] text-ink-subtle">Reading your screenshots</span>
+                <span className="pixel-font text-[16px] text-money">Reading your screenshots</span>
               </div>
             ) : isUser ? (
               <p className={cn("whitespace-pre-wrap text-[15px] leading-[1.6]", label && "text-ink-muted")}>
@@ -148,7 +148,7 @@ export default function ChatMessage({ role, content, label, streaming, imagePrev
             ) : isSystem ? (
               <div className="text-[15px] leading-[1.6]">
                 <p>{content}</p>
-                <p className="mt-1 text-[13px] leading-5 text-ink-muted">Your question and screenshots are kept.</p>
+                <p className="mt-1 text-[13px] leading-5 text-white/85">Your question and screenshots are kept.</p>
                 {onRetry ? (
                   <Button variant="ghost" size="sm" className="mt-3" onClick={onRetry} disabled={retryDisabled}>
                     <RotateCcw />

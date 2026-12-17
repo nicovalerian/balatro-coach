@@ -52,13 +52,13 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
   const leveled = (handSettings ?? []).filter((hand) => hand.level > 1).length;
 
   return (
-    <div className="divide-y divide-line">
+    <div className="divide-y-2 divide-line">
       <div className="pb-4">
-        <dl className="grid grid-cols-4 gap-px overflow-hidden rounded-panel border border-line bg-line">
-          <RunStat label="Ante" value={state.ante} />
-          <RunStat label="Money" value={resources.money != null ? `$${resources.money}` : null} />
-          <RunStat label="Hands" value={resources.hands} />
-          <RunStat label="Discards" value={resources.discards} />
+        <dl className="grid grid-cols-4 gap-2">
+          <RunStat label="Ante" value={state.ante} tone="text-orange" />
+          <RunStat label="Money" value={resources.money != null ? `$${resources.money}` : null} tone="text-money" />
+          <RunStat label="Hands" value={resources.hands} tone="text-chips-text" />
+          <RunStat label="Discards" value={resources.discards} tone="text-mult-text" />
         </dl>
         {state.low_confidence ? (
           <p className="mt-3 rounded-control border border-bad/50 bg-bad-soft px-3 py-2 text-[13px] leading-5 text-ink">
@@ -66,7 +66,7 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
           </p>
         ) : state.confidence != null ? (
           <p className="mt-2.5 text-[13px] text-ink-subtle">
-            Read from your screenshot, <span className="measured text-cool">{Math.round(state.confidence * 100)}%</span> confidence.
+            Read from your screenshot, <span className="pixel-font text-[16px] text-money">{Math.round(state.confidence * 100)}%</span> confidence.
           </p>
         ) : (
           <p className="mt-2.5 text-[13px] text-ink-subtle">Upload a screenshot to fill these in.</p>
@@ -77,17 +77,17 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
         <h3 className="panel-label flex items-baseline justify-between">
           Jokers
           {jokers.length > 0 ? (
-            <span className="text-[13px] font-normal text-ink-subtle">Left to right</span>
+            <span className="pixel-font text-[16px] text-ink-subtle">Left to right</span>
           ) : null}
         </h3>
         {jokers.length > 0 ? (
-          <ol className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line">
+          <ol className="mt-3 grid grid-cols-2 gap-2">
             {jokers.map((joker, i) => (
               <li
                 key={`${joker.name}-${i}`}
-                className="flex min-w-0 items-center gap-2 bg-paper-3 px-2.5 py-2"
+                className="flex min-w-0 items-center gap-2 rounded-control border-2 border-line bg-paper-3 px-2 py-2"
               >
-                <span className="measured w-4 shrink-0 text-[12px] text-ink-subtle">
+                <span className="pixel-font flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-paper pt-0.5 text-[16px] text-money">
                   {i + 1}
                 </span>
                 <span className="min-w-0">
@@ -95,7 +95,7 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
                     {joker.name ?? "Unknown Joker"}
                   </span>
                   {joker.edition && joker.edition !== "base" ? (
-                    <span className="mt-1 inline-block rounded-sm border border-cool/30 bg-cool-soft px-1.5 py-0.5 text-[12px] leading-none text-cool first-letter:uppercase">
+                    <span className="pixel-font mt-1 inline-block rounded-sm bg-paper px-1.5 pb-0.5 pt-1 text-[16px] leading-none text-chips-text first-letter:uppercase">
                       {joker.edition}
                     </span>
                   ) : null}
@@ -120,7 +120,7 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
         </ul>
         {synergyTargets.length > 0 ? (
           <>
-            <h4 className="mb-2 mt-4 text-[13px] text-ink-subtle">Look for</h4>
+            <h4 className="pixel-font mb-2 mt-4 text-[16px] text-chips-text">Look for</h4>
             <ul className="space-y-2">
               {synergyTargets.map((item) => (
                 <Bullet key={item} className="text-ink-muted">
@@ -137,7 +137,7 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
         meta={leveled > 0 ? `${leveled} leveled` : null}
         help={HAND_HELP}
       >
-        <ul className="divide-y divide-line">
+        <ul className="divide-y-2 divide-line">
           {(handSettings ?? []).map((hand, index) => (
             <HandRow
               key={hand.name}
@@ -152,15 +152,15 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
   );
 }
 
-function RunStat({ label, title, value }) {
+function RunStat({ label, title, value, tone }) {
   const empty = value == null;
   return (
-    <div className="flex flex-col items-start bg-paper-3 px-2.5 pb-2 pt-2">
-      <dt className="text-[12px] text-ink-subtle" title={title}>
+    <div className="stat-box">
+      <dt className="pixel-font text-[16px] leading-none text-ink-muted" title={title}>
         {label}
         {title ? <span className="sr-only"> ({title})</span> : null}
       </dt>
-      <dd className={cn("measured mt-1 text-[20px] leading-none", empty ? "text-ink-subtle" : "text-cool")}>
+      <dd className={cn("pixel-font stat-value", empty ? "text-ink-subtle" : tone)}>
         {empty ? "-" : value}
       </dd>
     </div>
@@ -170,7 +170,7 @@ function RunStat({ label, title, value }) {
 function Bullet({ children, className }) {
   return (
     <li className={cn("flex gap-2.5 text-[13px] leading-5", className)}>
-      <span className="mt-[9px] h-px w-2 shrink-0 bg-line-strong" aria-hidden="true" />
+      <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-[1px] bg-money" aria-hidden="true" />
       <span>{children}</span>
     </li>
   );
@@ -179,7 +179,7 @@ function Bullet({ children, className }) {
 function NumberField({ label, value, onChange, onCommit, className }) {
   return (
     <label className="flex items-center gap-2">
-      <span className="text-[12px] text-ink-subtle" aria-hidden="true">
+      <span className="pixel-font text-[16px] text-ink-subtle" aria-hidden="true">
         {label.short}
       </span>
       <input
@@ -234,16 +234,16 @@ function HandRow({ hand, onLevelChange, onTimesPlayedChange }) {
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-2.5">
       <p className="flex min-w-0 items-baseline gap-2">
-        <span className="truncate text-[13px] font-medium leading-5 text-ink">{hand.name}</span>
+        <span className="pixel-font truncate text-[16px] leading-5 text-ink">{hand.name}</span>
         <span className="shrink-0 text-[12px] text-ink-subtle">{planet}</span>
       </p>
 
       <p className="flex items-center gap-1.5" aria-label={`${stats.chips} chips times ${stats.mult} mult`}>
-        <span className="score-chip">{stats.chips}</span>
-        <span className="text-[12px] text-ink-subtle" aria-hidden="true">
-          ×
+        <span className="score-chip score-chip-chips">{stats.chips}</span>
+        <span className="pixel-font text-[16px] text-mult-text" aria-hidden="true">
+          X
         </span>
-        <span className="score-chip">{stats.mult}</span>
+        <span className="score-chip score-chip-mult">{stats.mult}</span>
       </p>
 
       <div className="col-span-2 flex items-center gap-5">
@@ -252,7 +252,7 @@ function HandRow({ hand, onLevelChange, onTimesPlayedChange }) {
           value={levelStr}
           onChange={setLevelStr}
           onCommit={commitLevel}
-          className={isLeveled ? "border-amber/70 text-amber" : "text-ink-muted"}
+          className={isLeveled ? "border-money/70 text-money" : "text-ink-muted"}
         />
         <NumberField
           label={{ short: "Played", full: `${hand.name} times played` }}
@@ -273,7 +273,7 @@ function Section({ title, defaultOpen = false, help, meta, children }) {
         <DisclosureTrigger>
           <button type="button" className="section-trigger">
             <span className="panel-label">{title}</span>
-            {meta ? <span className="ml-auto mr-1 text-[13px] text-ink-subtle">{meta}</span> : null}
+            {meta ? <span className="pixel-font ml-auto mr-1 text-[16px] text-money">{meta}</span> : null}
             <ChevronDown className="h-4 w-4" aria-hidden="true" />
           </button>
         </DisclosureTrigger>
