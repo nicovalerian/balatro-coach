@@ -18,7 +18,7 @@ function colorSuits(children) {
   if (parts.length === 1) return children;
   return parts.map((part, i) =>
     SUIT_CLASS[part] ? (
-      <span key={i} className={cn("font-bold", SUIT_CLASS[part])}>
+      <span key={i} className={SUIT_CLASS[part]}>
         {part}
       </span>
     ) : (
@@ -38,43 +38,43 @@ const MARKDOWN_COMPONENTS = {
   ul: ({ children }) => <ul className="mb-3 list-disc space-y-1.5 pl-5 marker:text-ink-subtle">{children}</ul>,
   ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1.5 pl-5 marker:text-ink-subtle">{children}</ol>,
   li: ({ children }) => <li>{applyToChildren(children)}</li>,
-  strong: ({ children }) => <strong className="font-semibold text-gold">{applyToChildren(children)}</strong>,
-  em: ({ children }) => <em className="not-italic text-sky">{applyToChildren(children)}</em>,
+  strong: ({ children }) => <strong>{applyToChildren(children)}</strong>,
+  em: ({ children }) => <em>{applyToChildren(children)}</em>,
   a: ({ children, href }) => (
-    <a href={href} target="_blank" rel="noreferrer" className="text-sky underline underline-offset-4">
+    <a href={href} target="_blank" rel="noreferrer" className="text-ink underline decoration-line-strong underline-offset-4 hover:text-amber">
       {children}
     </a>
   ),
   code: ({ inline, children }) =>
     inline ? (
-      <code className="rounded-md border border-line bg-black/25 px-1.5 py-0.5 text-[12px] text-gold">{children}</code>
+      <code className="rounded-sm border border-line bg-paper-3 px-1.5 py-0.5 text-[13px] text-cool">{children}</code>
     ) : (
-      <pre className="mb-3 overflow-x-auto rounded-control border border-line bg-black/30 px-4 py-3 text-[12px] leading-6 text-ink">
+      <pre className="mb-3 overflow-x-auto rounded-control border border-line bg-paper-3 px-4 py-3 text-[13px] leading-6 text-ink">
         <code>{children}</code>
       </pre>
     ),
-  h1: ({ children }) => <h1 className="pixel-font mb-3 mt-5 text-[20px] text-gold">{children}</h1>,
-  h2: ({ children }) => <h2 className="pixel-font mb-3 mt-5 text-[18px] text-suit-club">{children}</h2>,
-  h3: ({ children }) => <h3 className="pixel-font mb-2 mt-4 text-[16px] text-sky">{children}</h3>,
+  h1: ({ children }) => <h1 className="mb-3 mt-5 text-[19px] text-ink">{children}</h1>,
+  h2: ({ children }) => <h2 className="mb-2 mt-5 text-[17px] text-ink">{children}</h2>,
+  h3: ({ children }) => <h3 className="mb-2 mt-4 text-[15px] text-ink">{children}</h3>,
   blockquote: ({ children }) => (
-    <blockquote className="mb-3 rounded-control bg-black/20 px-4 py-2 text-ink-muted">{children}</blockquote>
+    <blockquote className="mb-3 border-l border-line-strong pl-4 text-ink-muted">{children}</blockquote>
   ),
   table: ({ children }) => (
     <div className="-mx-1 mb-3 overflow-x-auto px-1" tabIndex={0} role="region" aria-label="Table, scrolls sideways">
       <table className="w-full min-w-[440px] border-collapse text-[14px]">{children}</table>
     </div>
   ),
-  thead: ({ children }) => <thead className="border-b-2 border-line-strong">{children}</thead>,
+  thead: ({ children }) => <thead className="border-b border-line-strong">{children}</thead>,
   tbody: ({ children }) => <tbody>{children}</tbody>,
   tr: ({ children }) => <tr className="border-b border-line last:border-0">{children}</tr>,
-  th: ({ children }) => <th className="px-3 py-2 text-left font-semibold text-gold">{children}</th>,
+  th: ({ children }) => <th className="px-3 py-2 text-left text-[13px] font-medium text-ink-subtle">{children}</th>,
   td: ({ children }) => <td className="px-3 py-2 text-ink-muted">{applyToChildren(children)}</td>,
 };
 
 const ROLE_META = {
   user: { name: "You", bubble: "chat-bubble-user" },
-  system: { name: "Not sent", bubble: "chat-bubble-system", label: "text-[#ffd6d6]" },
-  assistant: { name: "Coach", bubble: "chat-bubble-assistant", label: "text-sky" },
+  system: { name: "Not sent", bubble: "chat-bubble-system", label: "text-bad" },
+  assistant: { name: "Coach", bubble: "chat-bubble-assistant", label: "text-ink-subtle" },
 };
 
 /** A small thumbnail that opens the full screenshot in a dialog. */
@@ -87,11 +87,11 @@ function Screenshot({ src, index }) {
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-paper-3/90 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content className="fixed inset-0 z-50 flex items-center justify-center p-4 outline-none sm:p-10">
           <Dialog.Title className="sr-only">Screenshot {index + 1}</Dialog.Title>
           <Dialog.Description className="sr-only">The screenshot you sent, at full size.</Dialog.Description>
-          <img src={src} alt={`Screenshot ${index + 1}`} className="max-h-full max-w-full rounded-control border-2 border-line object-contain" />
+          <img src={src} alt={`Screenshot ${index + 1}`} className="max-h-full max-w-full rounded-control border border-line object-contain" />
           <Dialog.Close asChild>
             <Button size="icon" className="absolute right-3 top-3" aria-label="Close">
               <X />
@@ -113,10 +113,10 @@ export default function ChatMessage({ role, content, label, streaming, imagePrev
     <div className={cn("flex", isUser ? "justify-end" : "justify-start")} aria-busy={streaming || undefined}>
       <div className={cn("min-w-0 max-w-[92%] sm:max-w-[80%]", isUser && "flex flex-col items-end")}>
         {!isUser ? (
-          <p className={cn("pixel-font mb-2 flex items-center gap-2 text-[13px]", meta.label)}>
+          <p className={cn("mb-1.5 flex items-center gap-2 text-[13px] font-medium", meta.label)}>
             {isSystem ? <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> : null}
             {meta.name}
-            {streaming && !showLoader ? <span className="text-ink-subtle">is writing</span> : null}
+            {streaming && !showLoader ? <span className="font-normal text-ink-subtle">is writing</span> : null}
           </p>
         ) : (
           <p className="sr-only">You said:</p>
@@ -139,16 +139,16 @@ export default function ChatMessage({ role, content, label, streaming, imagePrev
                   <span className="thinking-dot" />
                   <span className="thinking-dot" />
                 </span>
-                <span className="pixel-font text-[13px] text-gold">Reading the table</span>
+                <span className="text-[14px] text-ink-subtle">Reading your screenshots</span>
               </div>
             ) : isUser ? (
-              <p className={cn("reading-copy whitespace-pre-wrap text-[15px] leading-7", label && "text-ink-muted")}>
+              <p className={cn("whitespace-pre-wrap text-[15px] leading-[1.6]", label && "text-ink-muted")}>
                 {label ?? content}
               </p>
             ) : isSystem ? (
-              <div className="reading-copy text-[15px] leading-7">
+              <div className="text-[15px] leading-[1.6]">
                 <p>{content}</p>
-                <p className="mt-1 text-[13px] leading-5 text-[#ffd6d6]">Your question and screenshots are kept.</p>
+                <p className="mt-1 text-[13px] leading-5 text-ink-muted">Your question and screenshots are kept.</p>
                 {onRetry ? (
                   <Button variant="ghost" size="sm" className="mt-3" onClick={onRetry} disabled={retryDisabled}>
                     <RotateCcw />
@@ -157,7 +157,7 @@ export default function ChatMessage({ role, content, label, streaming, imagePrev
                 ) : null}
               </div>
             ) : (
-              <div className="markdown-copy reading-copy text-[15px] leading-7 text-inherit">
+              <div className="markdown-copy reading-copy text-[15px] leading-[1.6] text-inherit">
                 <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN_COMPONENTS}>
                   {content}
                 </ReactMarkdown>

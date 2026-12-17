@@ -29,8 +29,8 @@ module.exports = {
           foreground: "hsl(var(--muted-foreground))",
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
+          DEFAULT: "hsl(var(--accent-hsl))",
+          foreground: "hsl(var(--foreground))",
         },
         popover: {
           DEFAULT: "hsl(var(--popover))",
@@ -58,9 +58,15 @@ module.exports = {
           spade: rgb("suit-spade"),
         },
         line: {
-          DEFAULT: "rgb(255 255 255 / 0.1)",
-          strong: "rgb(255 255 255 / 0.18)",
+          DEFAULT: rgb("rule"),
+          strong: rgb("rule-2"),
         },
+        amber: { DEFAULT: rgb("accent"), soft: rgb("accent-soft"), ink: rgb("accent-ink") },
+        cool: { DEFAULT: rgb("cool"), soft: rgb("cool-soft") },
+        ok: { DEFAULT: rgb("ok"), soft: rgb("ok-soft") },
+        bad: { DEFAULT: rgb("bad"), soft: rgb("bad-soft") },
+        paper: { DEFAULT: rgb("paper"), 2: rgb("paper-2"), 3: rgb("paper-3") },
+        control: rgb("control"),
       },
       borderRadius: {
         shell: "var(--radius-shell)",
@@ -68,12 +74,11 @@ module.exports = {
         control: "var(--radius-control)",
         lg: "var(--radius-panel)",
         md: "var(--radius-control)",
-        sm: "calc(var(--radius-control) - 4px)",
+        sm: "var(--radius-chip)",
       },
       fontFamily: {
-        sans: ["JetBrains Mono Variable", "JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
-        mono: ["JetBrains Mono Variable", "JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
-        pixel: ["M6x11plus", "JetBrains Mono Variable", "monospace"],
+        sans: ["Host Grotesk", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["Atkinson Hyperlegible Mono", "ui-monospace", "monospace"],
       },
       transitionTimingFunction: {
         out: "var(--ease-out)",

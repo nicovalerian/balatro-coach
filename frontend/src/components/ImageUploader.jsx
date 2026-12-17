@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
-import { SPRING, dealIn } from "@/lib/motion";
+import { SPRING, arrive } from "@/lib/motion";
 
 export const MAX_FILES = 3;
 
@@ -71,9 +71,9 @@ export default function ComposerAttachments({ files = [], onRemove }) {
         {previews.map((preview, index) => (
           <m.li
             key={keyFor(preview.file)}
-            initial={reduceMotion ? false : dealIn.initial}
-            animate={dealIn.animate}
-            exit={reduceMotion ? undefined : dealIn.exit}
+            initial={reduceMotion ? false : arrive.initial}
+            animate={arrive.animate}
+            exit={reduceMotion ? undefined : arrive.exit}
             transition={SPRING}
             className="composer-thumb"
           >

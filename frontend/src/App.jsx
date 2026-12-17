@@ -2,16 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from "motion/react";
 import {
   ChevronDown,
-  Club,
-  Diamond,
-  Heart,
   ImagePlus,
   MessageSquareText,
   PanelLeftClose,
   PanelLeftOpen,
   RotateCcw,
   Send,
-  Spade,
   Square,
   X,
 } from "lucide-react";
@@ -36,7 +32,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { SPRING, dealIn } from "@/lib/motion";
+import { SPRING, arrive } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 
@@ -52,17 +48,11 @@ const QUICK_PROMPTS = [...STARTERS.map((starter) => starter.prompt), "What's the
 
 /** First screen: what the coach needs, and four ways to start. */
 function EmptyState({ onPick, onAddScreenshots }) {
-  const reduceMotion = useReducedMotion();
   return (
-    <m.div
-      className="mx-auto flex w-full max-w-[720px] flex-col gap-6 py-4 sm:py-10"
-      initial={reduceMotion ? false : dealIn.initial}
-      animate={dealIn.animate}
-      transition={{ ...SPRING, delay: 0.1 }}
-    >
+    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-8 py-4 sm:py-10">
       <div>
-        <h2 className="pixel-font text-[22px] text-gold sm:text-[26px]">Show me your run</h2>
-        <p className="reading-copy mt-3 max-w-[60ch] text-[15px] leading-7 text-ink-muted">
+        <h2 className="text-[28px] leading-[1.05] tracking-[-0.03em] text-ink sm:text-[36px]">Show me your run</h2>
+        <p className="mt-3 max-w-[60ch] text-[16px] leading-[1.55] text-ink-muted">
           Add up to 3 screenshots of your hand, the blind or the shop. I read the ante, money,
           hands, discards and jokers from them, then answer with the math behind the advice.
         </p>
@@ -72,19 +62,19 @@ function EmptyState({ onPick, onAddScreenshots }) {
         </Button>
       </div>
       <div>
-        <p className="pixel-font mb-3 text-[13px] text-ink-subtle">Or start with a question</p>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <p className="mb-3 text-[14px] font-medium text-ink-subtle">Or start with a question</p>
+        <ul className="starter-grid">
           {STARTERS.map((starter) => (
             <li key={starter.title}>
               <button type="button" className="starter-card" onClick={() => onPick(starter.prompt)}>
-                <span className="pixel-font block text-[14px] text-gold-soft">{starter.title}</span>
-                <span className="reading-copy mt-1.5 block text-[13px] leading-5 text-ink-muted">{starter.detail}</span>
+                <span className="block text-[15px] font-medium text-ink">{starter.title}</span>
+                <span className="mt-1 block text-[14px] leading-5 text-ink-subtle">{starter.detail}</span>
               </button>
             </li>
           ))}
         </ul>
       </div>
-    </m.div>
+    </div>
   );
 }
 
@@ -119,10 +109,10 @@ function SidebarPanel({ gameState, handSettings, updateHandSetting, mobile = fal
     <div className="flex h-full min-h-0 flex-col">
       <div className="px-5 pt-5">
         <div className="flex items-center justify-between gap-3">
-          <Title className="panel-label text-gold">Game State</Title>
+          <Title className="panel-label">Game state</Title>
           <div className="flex items-center gap-2">
             {state.screen_type && state.screen_type !== "waiting" ? (
-              <span className="pixel-font text-[13px] text-ink-muted first-letter:uppercase">{state.screen_type} screen</span>
+              <span className="text-[13px] text-ink-subtle first-letter:uppercase">{state.screen_type} screen</span>
             ) : null}
             {mobile ? (
               <SheetClose asChild>
@@ -137,24 +127,8 @@ function SidebarPanel({ gameState, handSettings, updateHandSetting, mobile = fal
           The run as read from your latest screenshots: ante, money, hands, discards, jokers and hand levels.
         </Description>
       </div>
-      <div className="mt-3 min-h-0 flex-1 overflow-y-auto border-t-2 border-white/[0.06] px-5 pb-5 pt-2">
+      <div className="mt-3 min-h-0 flex-1 overflow-y-auto border-t border-line px-5 pb-5 pt-2">
         <GameStateCard state={state} handSettings={handSettings} updateHandSetting={updateHandSetting} />
-      </div>
-    </div>
-  );
-}
-
-function SuitMark() {
-  return (
-    <div
-      className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-control border-2 border-line bg-black/40 sm:flex"
-      aria-hidden="true"
-    >
-      <div className="grid grid-cols-2 gap-1">
-        <Spade className="h-3.5 w-3.5 text-gold" />
-        <Heart className="h-3.5 w-3.5 text-suit-heart" />
-        <Club className="h-3.5 w-3.5 text-felt-glow" />
-        <Diamond className="h-3.5 w-3.5 text-sky" />
       </div>
     </div>
   );
@@ -166,8 +140,8 @@ function MessageList({ items, onRetry, busy }) {
   return items.map((message) => (
     <m.div
       key={message.id}
-      initial={reduceMotion ? false : dealIn.initial}
-      animate={dealIn.animate}
+      initial={reduceMotion ? false : arrive.initial}
+      animate={arrive.animate}
       transition={SPRING}
     >
       <ChatMessage
@@ -309,8 +283,8 @@ export default function App() {
           {dragging ? (
             <div className="drop-overlay" aria-hidden="true">
               <div>
-                <p className="pixel-font text-[24px] text-gold">Drop to add</p>
-                <p className="reading-copy mt-2 text-[14px] text-ink-muted">Up to {MAX_FILES} screenshots</p>
+                <p className="text-[22px] font-medium text-ink">Drop to add</p>
+                <p className="mt-2 text-[14px] text-ink-muted">Up to <span className="measured">{MAX_FILES}</span> screenshots</p>
               </div>
             </div>
           ) : null}
@@ -323,10 +297,11 @@ export default function App() {
                   id="game-state-sidebar"
                   aria-label="Game state"
                   className="hidden shrink-0 overflow-hidden xl:block"
-                  initial={{ width: 0, opacity: 0 }}
-                  animate={{ width: SIDEBAR_WIDTH + SIDEBAR_GAP, opacity: 1 }}
-                  exit={{ width: 0, opacity: 0 }}
-                  transition={reduceMotion ? { duration: 0 } : SPRING}
+                  style={{ width: SIDEBAR_WIDTH + SIDEBAR_GAP }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={reduceMotion ? { duration: 0 } : { duration: 0.12 }}
                 >
                   <div className="terminal-shell h-full overflow-hidden" style={{ width: SIDEBAR_WIDTH }}>
                     <SidebarPanel
@@ -339,12 +314,8 @@ export default function App() {
               ) : null}
             </AnimatePresence>
 
-            <m.main
-              className="terminal-shell flex min-w-0 flex-1 flex-col overflow-hidden rounded-none border-0 xl:rounded-shell xl:border-2"
-              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <header className="flex items-center justify-between gap-3 border-b-2 border-white/[0.06] bg-black/20 px-3 py-3 sm:px-6 sm:py-4">
+            <main className="terminal-shell flex min-w-0 flex-1 flex-col overflow-hidden rounded-none border-0 xl:rounded-shell xl:border">
+              <header className="flex items-center justify-between gap-3 border-b border-line px-3 py-3 sm:px-6 sm:py-3.5">
                 <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
                     <SheetTrigger asChild>
@@ -374,38 +345,34 @@ export default function App() {
                     {sidebarVisible ? <PanelLeftClose /> : <PanelLeftOpen />}
                   </Button>
 
-                  <SuitMark />
-
                   <div className="min-w-0">
-                    <h1 className="pixel-font truncate text-[24px] text-gold sm:text-[32px]">Balatro Coach</h1>
-                    <p className="reading-copy mt-1.5 hidden max-w-2xl truncate text-[13px] text-ink-muted sm:block">
+                    <h1 className="truncate text-[19px] leading-tight tracking-[-0.02em] text-ink sm:text-[21px]">Balatro Coach</h1>
+                    <p className="mt-0.5 hidden max-w-2xl truncate text-[13px] text-ink-subtle sm:block">
                       Coaching for blind survival, shop choices, score math, and joker order.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-                  <span className={cn("status-pill", isLoading && "status-live")} role="status">
-                    <span className="status-light" aria-hidden="true" />
-                    <span className="pixel-font sr-only text-[12px] text-ink sm:not-sr-only">
-                      {isLoading ? "Thinking" : "Ready"}
-                    </span>
+                  <span className="sr-only text-[13px] text-ink-subtle sm:not-sr-only" role="status">
+                    {isLoading ? "Reading your run" : "Ready"}
                   </span>
 
                   <AnimatePresence initial={false}>
                     {messages.length > 0 ? (
                       <m.div
                         key="clear"
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.12 }}
                       >
                         <Button size="icon" className="sm:hidden" onClick={clearChat} aria-label="New chat">
                           <RotateCcw />
                         </Button>
                         <Button className="hidden sm:inline-flex" onClick={clearChat}>
                           <RotateCcw />
-                          New Chat
+                          New chat
                         </Button>
                       </m.div>
                     ) : null}
@@ -417,14 +384,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setSidebarOpen(true)}
-                  className="pixel-font flex min-h-11 items-center gap-4 border-b-2 border-white/[0.06] bg-black/30 px-4 text-[13px] text-ink-muted xl:hidden"
+                  className="flex min-h-11 items-center gap-4 border-b border-line bg-paper-3 px-4 text-[13px] text-ink-subtle xl:hidden"
                 >
                   <span className="sr-only">Game state:</span>
-                  {gameState.ante != null ? <span>Ante <b className="font-normal text-ink">{gameState.ante}</b></span> : null}
-                  {gameState.resources?.money != null ? <span className="text-gold">${gameState.resources.money}</span> : null}
-                  {gameState.resources?.hands != null ? <span>Hands <b className="font-normal text-[#7cc4ff]">{gameState.resources.hands}</b></span> : null}
-                  {gameState.resources?.discards != null ? <span>Disc. <b className="font-normal text-[#ff8f84]">{gameState.resources.discards}</b></span> : null}
-                  {gameState.jokers?.length ? <span className="ml-auto">{gameState.jokers.length} jokers</span> : null}
+                  {gameState.ante != null ? <span>Ante <b className="measured font-normal text-cool">{gameState.ante}</b></span> : null}
+                  {gameState.resources?.money != null ? <span>Money <b className="measured font-normal text-cool">${gameState.resources.money}</b></span> : null}
+                  {gameState.resources?.hands != null ? <span>Hands <b className="measured font-normal text-cool">{gameState.resources.hands}</b></span> : null}
+                  {gameState.resources?.discards != null ? <span>Discards <b className="measured font-normal text-cool">{gameState.resources.discards}</b></span> : null}
+                  {gameState.jokers?.length ? <span className="ml-auto"><b className="measured font-normal text-cool">{gameState.jokers.length}</b> jokers</span> : null}
                 </button>
               ) : null}
 
@@ -447,7 +414,7 @@ export default function App() {
                 </ChatContainerRoot>
               )}
 
-              <div className="border-t-2 border-white/[0.06] bg-black/20 px-3 pb-3 pt-3 sm:px-6 lg:px-8">
+              <div className="border-t border-line px-3 pb-3 pt-3 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-[920px]">
                   <PromptInput
                     value={input}
@@ -470,7 +437,7 @@ export default function App() {
                     />
 
                     {fileNote ? (
-                      <p className="reading-copy px-3 pb-1 text-[13px] text-[#ffd6a0]" role="status">
+                      <p className="px-3 pb-1 text-[13px] text-ink-muted" role="status">
                         {fileNote}
                       </p>
                     ) : null}
@@ -483,7 +450,7 @@ export default function App() {
                           disabled={imageFiles.length >= MAX_FILES}
                           title={imageFiles.length >= MAX_FILES ? `${MAX_FILES} screenshots is the limit` : undefined}
                         >
-                          <ImagePlus className="text-gold" />
+                          <ImagePlus />
                           <span className="sr-only min-[400px]:not-sr-only">Screenshots</span>
                           {imageFiles.length > 0 ? (
                             <span className="button-count">
@@ -501,7 +468,7 @@ export default function App() {
                             aria-controls="composer-prompts"
                             onClick={() => setPromptsOpen((value) => !value)}
                           >
-                            <MessageSquareText className="text-sky" />
+                            <MessageSquareText />
                             <span className="sr-only min-[400px]:not-sr-only">Quick prompts</span>
                             <ChevronDown
                               className={cn("transition-transform duration-200 ease-out", promptsOpen && "rotate-180")}
@@ -531,7 +498,7 @@ export default function App() {
                             <li key={prompt}>
                               <button
                                 type="button"
-                                className="prompt-chip reading-copy"
+                                className="prompt-chip"
                                 onClick={() => {
                                   handlePrompt(prompt);
                                   setPromptsOpen(false);
@@ -547,7 +514,7 @@ export default function App() {
                   </PromptInput>
                 </div>
               </div>
-            </m.main>
+            </main>
           </div>
         </div>
       </MotionConfig>

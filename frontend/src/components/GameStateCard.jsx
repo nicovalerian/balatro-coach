@@ -32,16 +32,9 @@ function computeHandStats(name, level) {
   };
 }
 
-const EDITION_CLASS = {
-  foil: "bg-[#4a90d9]/20 text-[#9fd0f7]",
-  holographic: "bg-[#9b59b6]/20 text-[#dcb8fb]",
-  polychrome: "bg-[#e67e22]/20 text-[#ffbf70]",
-  negative: "bg-white/10 text-ink-muted",
-};
-
 const HAND_HELP = [
-  "Level — planet cards applied to this hand type. Each level boosts base chips × mult.",
-  "Times played — how many times you've played this hand this run. Jokers like Observatory, Constellation, and Wee Joker scale with this count.",
+  "Level: planet cards applied to this hand type. Each level boosts base chips × mult.",
+  "Times played: how many times you've played this hand this run. Jokers like Observatory, Constellation, and Wee Joker scale with this count.",
   "Chips × mult shown are base values before card chips or joker effects.",
 ];
 
@@ -59,24 +52,24 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
   const leveled = (handSettings ?? []).filter((hand) => hand.level > 1).length;
 
   return (
-    <div className="divide-y-2 divide-white/[0.06]">
+    <div className="divide-y divide-line">
       <div className="pb-4">
-        <dl className="grid grid-cols-4 gap-2">
+        <dl className="grid grid-cols-4 gap-px overflow-hidden rounded-panel border border-line bg-line">
           <RunStat label="Ante" value={state.ante} />
-          <RunStat label="Money" value={resources.money != null ? `$${resources.money}` : null} tone="gold" />
-          <RunStat label="Hands" value={resources.hands} tone="chips" />
-          <RunStat label="Disc." title="Discards" value={resources.discards} tone="mult" />
+          <RunStat label="Money" value={resources.money != null ? `$${resources.money}` : null} />
+          <RunStat label="Hands" value={resources.hands} />
+          <RunStat label="Discards" value={resources.discards} />
         </dl>
         {state.low_confidence ? (
-          <p className="terminal-copy mt-3 rounded-control border border-suit-heart/40 bg-suit-heart/10 px-3 py-2 text-[12px] leading-5 text-[#ffd6d6]">
+          <p className="mt-3 rounded-control border border-bad/50 bg-bad-soft px-3 py-2 text-[13px] leading-5 text-ink">
             Low confidence read. Check the numbers above before acting on advice.
           </p>
         ) : state.confidence != null ? (
-          <p className="reading-copy mt-2.5 text-[12px] text-ink-subtle">
-            Read from your screenshot, {Math.round(state.confidence * 100)}% confidence.
+          <p className="mt-2.5 text-[13px] text-ink-subtle">
+            Read from your screenshot, <span className="measured text-cool">{Math.round(state.confidence * 100)}%</span> confidence.
           </p>
         ) : (
-          <p className="reading-copy mt-2.5 text-[12px] text-ink-subtle">Upload a screenshot to fill these in.</p>
+          <p className="mt-2.5 text-[13px] text-ink-subtle">Upload a screenshot to fill these in.</p>
         )}
       </div>
 
@@ -84,30 +77,25 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
         <h3 className="panel-label flex items-baseline justify-between">
           Jokers
           {jokers.length > 0 ? (
-            <span className="pixel-font text-[12px] text-ink-subtle">Left to right</span>
+            <span className="text-[13px] font-normal text-ink-subtle">Left to right</span>
           ) : null}
         </h3>
         {jokers.length > 0 ? (
-          <ol className="mt-3 grid grid-cols-2 gap-2">
+          <ol className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line">
             {jokers.map((joker, i) => (
               <li
                 key={`${joker.name}-${i}`}
-                className="flex min-w-0 items-center gap-2 rounded-control border-2 border-line bg-black/25 px-2.5 py-2"
+                className="flex min-w-0 items-center gap-2 bg-paper-3 px-2.5 py-2"
               >
-                <span className="pixel-font flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] bg-gold/15 text-[12px] text-gold">
+                <span className="measured w-4 shrink-0 text-[12px] text-ink-subtle">
                   {i + 1}
                 </span>
                 <span className="min-w-0">
-                  <span className="reading-copy block break-words text-[13px] font-semibold leading-4 text-ink">
+                  <span className="block break-words text-[13px] font-medium leading-4 text-ink">
                     {joker.name ?? "Unknown Joker"}
                   </span>
                   {joker.edition && joker.edition !== "base" ? (
-                    <span
-                      className={cn(
-                        "pixel-font mt-0.5 inline-block rounded-full px-1.5 py-0.5 text-[12px]",
-                        EDITION_CLASS[joker.edition] ?? EDITION_CLASS.negative
-                      )}
-                    >
+                    <span className="mt-1 inline-block rounded-sm border border-cool/30 bg-cool-soft px-1.5 py-0.5 text-[12px] leading-none text-cool first-letter:uppercase">
                       {joker.edition}
                     </span>
                   ) : null}
@@ -116,26 +104,26 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
             ))}
           </ol>
         ) : (
-          <p className="reading-copy mt-2.5 text-[12px] leading-5 text-ink-subtle">
+          <p className="mt-2.5 text-[13px] leading-5 text-ink-subtle">
             {hasRead ? "No jokers found on this screen." : "Your jokers show here, in scoring order."}
           </p>
         )}
       </div>
 
-      <Section title="Run Brief" defaultOpen={hasRead}>
+      <Section title="Run brief" defaultOpen={hasRead}>
         <ul className="space-y-2">
           {reminders.map((item) => (
-            <Bullet key={item} className="text-ink-muted" pip="bg-gold">
+            <Bullet key={item} className="text-ink-muted">
               {item}
             </Bullet>
           ))}
         </ul>
         {synergyTargets.length > 0 ? (
           <>
-            <h4 className="pixel-font mb-2 mt-4 text-[12px] text-sky">Look for</h4>
+            <h4 className="mb-2 mt-4 text-[13px] text-ink-subtle">Look for</h4>
             <ul className="space-y-2">
               {synergyTargets.map((item) => (
-                <Bullet key={item} className="text-[#d6e8ff]" pip="bg-sky">
+                <Bullet key={item} className="text-ink-muted">
                   {item}
                 </Bullet>
               ))}
@@ -145,11 +133,11 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
       </Section>
 
       <Section
-        title="Hand Levels"
+        title="Hand levels"
         meta={leveled > 0 ? `${leveled} leveled` : null}
         help={HAND_HELP}
       >
-        <ul className="divide-y divide-white/[0.06]">
+        <ul className="divide-y divide-line">
           {(handSettings ?? []).map((hand, index) => (
             <HandRow
               key={hand.name}
@@ -164,32 +152,25 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
   );
 }
 
-const STAT_TONE = {
-  default: "text-ink",
-  gold: "text-gold",
-  chips: "text-[#7cc4ff]",
-  mult: "text-[#ff8f84]",
-};
-
-function RunStat({ label, title, value, tone = "default" }) {
+function RunStat({ label, title, value }) {
   const empty = value == null;
   return (
-    <div className="flex flex-col items-center rounded-control border-2 border-line bg-black/25 px-1 pb-2 pt-2.5">
-      <dt className="pixel-font text-[12px] text-ink-subtle" title={title}>
+    <div className="flex flex-col items-start bg-paper-3 px-2.5 pb-2 pt-2">
+      <dt className="text-[12px] text-ink-subtle" title={title}>
         {label}
         {title ? <span className="sr-only"> ({title})</span> : null}
       </dt>
-      <dd className={cn("pixel-font mt-1.5 text-[22px] tabular-nums", empty ? "text-ink-subtle" : STAT_TONE[tone])}>
+      <dd className={cn("measured mt-1 text-[20px] leading-none", empty ? "text-ink-subtle" : "text-cool")}>
         {empty ? "-" : value}
       </dd>
     </div>
   );
 }
 
-function Bullet({ children, className, pip }) {
+function Bullet({ children, className }) {
   return (
-    <li className={cn("reading-copy flex gap-2.5 text-[13px] leading-5", className)}>
-      <span className={cn("mt-[7px] h-1.5 w-1.5 shrink-0 rounded-[1px]", pip)} aria-hidden="true" />
+    <li className={cn("flex gap-2.5 text-[13px] leading-5", className)}>
+      <span className="mt-[9px] h-px w-2 shrink-0 bg-line-strong" aria-hidden="true" />
       <span>{children}</span>
     </li>
   );
@@ -198,7 +179,7 @@ function Bullet({ children, className, pip }) {
 function NumberField({ label, value, onChange, onCommit, className }) {
   return (
     <label className="flex items-center gap-2">
-      <span className="pixel-font text-[12px] text-ink-subtle" aria-hidden="true">
+      <span className="text-[12px] text-ink-subtle" aria-hidden="true">
         {label.short}
       </span>
       <input
@@ -211,7 +192,7 @@ function NumberField({ label, value, onChange, onCommit, className }) {
           if (e.key === "Enter") e.currentTarget.blur();
         }}
         aria-label={label.full}
-        className={cn("hand-input pixel-font text-[14px]", className)}
+        className={cn("hand-input text-[14px]", className)}
       />
     </label>
   );
@@ -253,16 +234,16 @@ function HandRow({ hand, onLevelChange, onTimesPlayedChange }) {
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-2.5">
       <p className="flex min-w-0 items-baseline gap-2">
-        <span className="terminal-copy truncate text-[12px] font-semibold leading-5 text-ink">{hand.name}</span>
-        <span className="pixel-font shrink-0 text-[12px] text-ink-subtle">{planet}</span>
+        <span className="truncate text-[13px] font-medium leading-5 text-ink">{hand.name}</span>
+        <span className="shrink-0 text-[12px] text-ink-subtle">{planet}</span>
       </p>
 
       <p className="flex items-center gap-1.5" aria-label={`${stats.chips} chips times ${stats.mult} mult`}>
-        <span className="score-chip bg-chips">{stats.chips}</span>
-        <span className="pixel-font text-[12px] text-ink-subtle" aria-hidden="true">
+        <span className="score-chip">{stats.chips}</span>
+        <span className="text-[12px] text-ink-subtle" aria-hidden="true">
           ×
         </span>
-        <span className="score-chip bg-mult">{stats.mult}</span>
+        <span className="score-chip">{stats.mult}</span>
       </p>
 
       <div className="col-span-2 flex items-center gap-5">
@@ -271,14 +252,14 @@ function HandRow({ hand, onLevelChange, onTimesPlayedChange }) {
           value={levelStr}
           onChange={setLevelStr}
           onCommit={commitLevel}
-          className={isLeveled ? "border-gold/60 text-gold" : "text-ink-muted"}
+          className={isLeveled ? "border-amber/70 text-amber" : "text-ink-muted"}
         />
         <NumberField
           label={{ short: "Played", full: `${hand.name} times played` }}
           value={playedStr}
           onChange={setPlayedStr}
           onCommit={commitPlayed}
-          className="text-suit-diamond"
+          className="text-ink-muted"
         />
       </div>
     </li>
@@ -292,7 +273,7 @@ function Section({ title, defaultOpen = false, help, meta, children }) {
         <DisclosureTrigger>
           <button type="button" className="section-trigger">
             <span className="panel-label">{title}</span>
-            {meta ? <span className="pixel-font ml-auto mr-1 text-[12px] text-gold-soft">{meta}</span> : null}
+            {meta ? <span className="ml-auto mr-1 text-[13px] text-ink-subtle">{meta}</span> : null}
             <ChevronDown className="h-4 w-4" aria-hidden="true" />
           </button>
         </DisclosureTrigger>
@@ -301,14 +282,14 @@ function Section({ title, defaultOpen = false, help, meta, children }) {
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-ink-subtle transition-colors duration-200 ease-out hover:bg-white/5 hover:text-ink"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-ink-subtle transition-colors duration-200 ease-out hover:bg-control hover:text-ink"
                 aria-label={`How ${title.toLowerCase()} work`}
               >
                 <CircleHelp className="h-4 w-4" />
               </button>
             </PopoverTrigger>
             <PopoverContent>
-              <ul className="terminal-copy space-y-2">
+              <ul className="space-y-2">
                 {help.map((line) => (
                   <li key={line}>{line}</li>
                 ))}

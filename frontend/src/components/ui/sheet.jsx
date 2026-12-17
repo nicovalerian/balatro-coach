@@ -15,7 +15,7 @@ const SheetOverlay = React.forwardRef(function SheetOverlay({ className, ...prop
     <SheetPrimitive.Overlay
       ref={ref}
       className={cn(
-        "fixed inset-0 z-50 bg-black/70",
+        "fixed inset-0 z-50 bg-paper-3/80",
         "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-300",
         "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-200",
         className
@@ -36,7 +36,7 @@ const SheetContent = React.forwardRef(function SheetContent(
         ref={ref}
         data-side={side}
         className={cn(
-          "fixed inset-y-0 z-50 flex h-full flex-col text-ink shadow-[var(--shadow-shell)] outline-none ease-out",
+          "fixed inset-y-0 z-50 flex h-full flex-col text-ink outline-none ease-out",
           "data-[state=open]:animate-in data-[state=open]:duration-300 data-[state=closed]:animate-out data-[state=closed]:duration-200",
           side === "left" &&
             "left-0 data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left",

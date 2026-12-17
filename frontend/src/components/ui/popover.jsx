@@ -20,16 +20,16 @@ const PopoverContent = React.forwardRef(function PopoverContent(
         sideOffset={sideOffset}
         collisionPadding={12}
         className={cn(
-          "z-50 w-[260px] rounded-control border-2 border-line-strong bg-[#1d2025] p-3 text-[12px] leading-relaxed text-ink-muted shadow-[var(--shadow-raised)] outline-none",
-          "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+          "z-50 w-[260px] rounded-control border border-line-strong bg-paper-2 p-3 text-[13px] leading-relaxed text-ink-muted outline-none",
+          "data-[state=open]:animate-in data-[state=open]:fade-in-0",
+          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
           "data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1",
           className
         )}
         {...props}
       >
         {children}
-        <PopoverPrimitive.Arrow className="fill-[#1d2025]" width={10} height={5} />
+        <PopoverPrimitive.Arrow className="fill-[rgb(var(--rule-2))]" width={10} height={5} />
       </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
   );

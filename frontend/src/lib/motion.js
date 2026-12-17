@@ -8,11 +8,11 @@ export const SPRING = { type: "spring", stiffness: 420, damping: 36, mass: 0.9 }
 
 export const FADE = { duration: 0.2, ease: EASE_OUT };
 
-// A card being dealt onto the table: rises a few pixels and settles.
-export const dealIn = {
-  initial: { opacity: 0, y: 12, scale: 0.985 },
-  animate: { opacity: 1, y: 0, scale: 1 },
-  exit: { opacity: 0, scale: 0.96, transition: FADE },
+// A new message arrives: it fades in where it will stay. State, not a reveal: no rise, no scale.
+export const arrive = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: FADE },
+  exit: { opacity: 0, transition: FADE },
 };
 
 // Disclosure/expandable height animation.

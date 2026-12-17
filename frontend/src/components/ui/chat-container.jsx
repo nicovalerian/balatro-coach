@@ -44,8 +44,8 @@ function ScrollButton({ className, ...props }) {
       tabIndex={isAtBottom ? -1 : 0}
       aria-hidden={isAtBottom}
       className={cn(
-        "rounded-full transition-[opacity,transform] duration-200 ease-out",
-        isAtBottom ? "pointer-events-none translate-y-3 opacity-0" : "translate-y-0 opacity-100",
+        "transition-opacity duration-150 ease-out",
+        isAtBottom ? "pointer-events-none opacity-0" : "opacity-100",
         className
       )}
       onClick={() => scrollToBottom()}
