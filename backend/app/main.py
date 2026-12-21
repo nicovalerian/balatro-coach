@@ -469,7 +469,7 @@ async def _stream_coach(
 ) -> AsyncIterator[dict]:
     """Run coach.stream_response in a thread pool (sync inference SDK)."""
     coach = _get_coach()
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
     queue: asyncio.Queue[dict | None] = asyncio.Queue()
 
     def _run():
@@ -508,6 +508,9 @@ async def _stream_coach(
     import concurrent.futures
     executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
     loop.run_in_executor(executor, _run)
+    # Let the worker thread exit once this request's stream ends, instead of one idle
+    # thread piling up per request.
+    executor.shutdown(wait=False)
 
     while True:
         try:

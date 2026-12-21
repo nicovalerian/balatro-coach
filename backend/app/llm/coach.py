@@ -226,7 +226,6 @@ class BalatroCoach:
         last_error: Exception | None = None
         for index, model_name in enumerate(self._models):
             is_last = index == len(self._models) - 1
-            has_text_output = False
             allow_image = (
                 bool(image_bytes_list)
                 and (low_confidence or not game_state)
@@ -248,98 +247,78 @@ class BalatroCoach:
                     low_confidence=low_confidence,
                 )
                 active_messages = [*messages, {"role": "user", "content": content_with_image}]
+
+            if index > 0:
+                logger.warning("Trying fallback model '%s'", model_name)
+
+            # A model is only swapped out before it has written anything: once text has
+            # reached the player, a failure is reported rather than restarted elsewhere.
+            streamed_parts: list[str] = []
             try:
-                streamed_parts: list[str] = []
-                stream = self._client.chat.completions.create(
-                    model=model_name,
-                    max_completion_tokens=settings.max_output_tokens,
-                    messages=active_messages,
-                    stream=True,
-                )
-                if model_name != settings.model and index > 0:
-                    logger.warning(
-                        "Primary model unavailable; using fallback model '%s'",
-                        model_name,
-                    )
-                for chunk in stream:
-                    if not chunk.choices:
-                        continue
-                    text = chunk.choices[0].delta.content
-                    if text:
-                        has_text_output = True
+                try:
+                    for text in self._stream_model(model_name, active_messages):
                         streamed_parts.append(text)
                         yield text
-                if not has_text_output:
-                    if not is_last:
-                        logger.warning(
-                            "Model '%s' returned empty stream, trying next fallback",
-                            model_name,
-                        )
-                        continue
-                    raise RuntimeError(f"Model '{model_name}' returned empty response")
-                correction = self._rule_correction(
-                    response_text="".join(streamed_parts),
-                    user_message=user_message,
-                    game_state=game_state,
-                )
-                if correction:
-                    yield correction
-                return
-            except AuthenticationError as exc:
-                last_error = exc
-                msg = str(exc).lower()
-                if "not available for your subscription tier" in msg and not is_last:
-                    logger.warning(
-                        "Model '%s' unavailable for current tier, trying next fallback",
-                        model_name,
-                    )
-                    continue
-                raise
-            except APIError as exc:
-                last_error = exc
-                if allow_image and self._looks_like_multimodal_rejection(exc):
+                except APIError as exc:
+                    if streamed_parts or not (allow_image and self._looks_like_multimodal_rejection(exc)):
+                        raise
                     logger.warning(
                         "Model '%s' rejected image payload, retrying without image",
                         model_name,
                     )
-                    retry_stream = self._client.chat.completions.create(
-                        model=model_name,
-                        max_completion_tokens=settings.max_output_tokens,
-                        messages=messages_with_current,
-                        stream=True,
-                    )
-                    retry_parts: list[str] = []
-                    for chunk in retry_stream:
-                        if not chunk.choices:
-                            continue
-                        text = chunk.choices[0].delta.content
-                        if text:
-                            has_text_output = True
-                            retry_parts.append(text)
-                            yield text
-                    if not has_text_output:
-                        if not is_last:
-                            logger.warning(
-                                "Model '%s' retry returned empty stream, trying next fallback",
-                                model_name,
-                            )
-                            continue
-                        raise RuntimeError(f"Model '{model_name}' returned empty response")
-                    correction = self._rule_correction(
-                        response_text="".join(retry_parts),
-                        user_message=user_message,
-                        game_state=game_state,
-                    )
-                    if correction:
-                        yield correction
-                    return
-                raise
-            except Exception as exc:
+                    for text in self._stream_model(model_name, messages_with_current):
+                        streamed_parts.append(text)
+                        yield text
+            except AuthenticationError as exc:
+                # One key serves every model, so a rejected key fails them all. Only a model
+                # the key's tier cannot use is worth skipping.
                 last_error = exc
+                if "not available for your subscription tier" in str(exc).lower() and not is_last:
+                    logger.warning("Model '%s' unavailable for current tier, trying next fallback", model_name)
+                    continue
                 raise
+            except APIError as exc:
+                # Retired or unknown model (404), rate limit (429), provider errors (5xx),
+                # timeouts and dropped connections: the next model may well answer.
+                last_error = exc
+                if streamed_parts or is_last:
+                    raise
+                logger.warning("Model '%s' failed (%s), trying next fallback", model_name, _describe_error(exc))
+                continue
+
+            if not streamed_parts:
+                last_error = RuntimeError(f"Model '{model_name}' returned empty response")
+                if is_last:
+                    raise last_error
+                logger.warning("Model '%s' returned empty stream, trying next fallback", model_name)
+                continue
+
+            correction = self._rule_correction(
+                response_text="".join(streamed_parts),
+                user_message=user_message,
+                game_state=game_state,
+            )
+            if correction:
+                yield correction
+            return
 
         if last_error is not None:
             raise last_error
+
+    def _stream_model(self, model_name: str, messages: list[dict]):
+        """Yield the text deltas of one streamed completion."""
+        stream = self._client.chat.completions.create(
+            model=model_name,
+            max_completion_tokens=settings.max_output_tokens,
+            messages=messages,
+            stream=True,
+        )
+        for chunk in stream:
+            if not chunk.choices:
+                continue
+            text = chunk.choices[0].delta.content
+            if text:
+                yield text
 
     def _build_rag_query(
         self,
@@ -505,6 +484,12 @@ class BalatroCoach:
             return ""
 
         return "\n\n**Rule correction:**\n" + "\n".join(issues)
+
+
+def _describe_error(exc: APIError) -> str:
+    status = getattr(exc, "status_code", None)
+    name = type(exc).__name__
+    return f"{name} {status}" if status else name
 
 
 def _format_hand_settings(hand_settings: list[dict] | None) -> str:
