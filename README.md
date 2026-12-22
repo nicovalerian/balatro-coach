@@ -81,11 +81,11 @@ See `.env.example`. Main settings:
 
 - `MODEL_ACCESS_KEY` (required)
 - `INFERENCE_BASE_URL` (default: `https://inference.do-ai.run/v1`)
-- `MODEL` (default: `openai-gpt-oss-120b`)
-- `MODEL_FALLBACKS` (default: `nvidia-nemotron-3-super-120b,llama3.3-70b-instruct,glm-5`)
+- `MODEL` (default: `deepseek-v4.1-flash`)
+- `MODEL_FALLBACKS` (default: `qwen3.8-max,openai-gpt-oss-120b`)
 - `CHAT_HISTORY_MAX_TURNS` (default: `12`, per-session memory window)
 - `VISION_MODELS` (default: empty; comma-separated model IDs allowed to receive `image_url` payloads. Leave empty when relying on CV-only screenshot parsing)
-- `SYNERGY_MODEL` (default: `anthropic-claude-3.5-haiku`)
+- `SYNERGY_MODEL` (default: `deepseek-v4.1-flash`)
 - `RERANK_MODEL` (default: `cross-encoder/ms-marco-MiniLM-L-6-v2`; set empty to disable reranking)
 - `RERANKER_CANDIDATES` (default: `20`; candidates fetched before reranking)
 

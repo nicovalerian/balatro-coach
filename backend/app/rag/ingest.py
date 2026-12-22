@@ -25,6 +25,8 @@ import requests
 from bs4 import BeautifulSoup
 from openai import OpenAI
 
+from ..llm.reasoning import reasoning_options
+
 logger = logging.getLogger(__name__)
 
 WIKI_BASE = "https://balatrowiki.org"
@@ -439,7 +441,7 @@ Format as plain text, no headers needed."""
 def generate_synergy_notes(
     joker_names: list[str],
     client: OpenAI,
-    model: str = "anthropic-claude-3.5-haiku",
+    model: str = "deepseek-v4.1-flash",
 ) -> Iterator[dict]:
     """Generate synergy notes for each joker using serverless inference."""
     for name in joker_names:
@@ -451,6 +453,7 @@ def generate_synergy_notes(
                     "role": "user",
                     "content": SYNERGY_PROMPT.format(joker=name),
                 }],
+                extra_body=reasoning_options(model),
             )
             text = msg.choices[0].message.content or ""
             yield {

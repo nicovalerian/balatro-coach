@@ -22,6 +22,7 @@ from typing import AsyncIterator
 from openai import APIError, AuthenticationError, OpenAI
 
 from ..config import settings
+from ..llm.reasoning import reasoning_options
 from ..rag.retriever import RAGRetriever
 from .hand_eval import (
     build_hand_eval_note_from_text,
@@ -312,6 +313,7 @@ class BalatroCoach:
             max_completion_tokens=settings.max_output_tokens,
             messages=messages,
             stream=True,
+            extra_body=reasoning_options(model_name),
         )
         for chunk in stream:
             if not chunk.choices:
@@ -339,7 +341,7 @@ class BalatroCoach:
             if model_name not in candidates:
                 candidates.append(model_name)
         # Public-preview models with known empty-stream issues go last.
-        deprioritized = {"minimax-m2.5", "glm-5", "kimi-k2.5"}
+        deprioritized = {"minimax-m2.5"}
         stable_first = [m for m in candidates if m not in deprioritized]
         unstable_tail = [m for m in candidates if m in deprioritized]
         ordered = stable_first + unstable_tail
