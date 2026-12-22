@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     model_access_key: str
     inference_base_url: str = "https://inference.do-ai.run/v1"
     model: str = "deepseek-v4.1-flash"
-    model_fallbacks: str = "qwen3.8-max,openai-gpt-oss-120b"
+    model_fallbacks: str = "glm-5.3-flash,openai-gpt-oss-120b"
     synergy_model: str = "deepseek-v4.1-flash"
     stream_chunk_timeout: int = 60  # seconds; OpenAI client read timeout per chunk
 

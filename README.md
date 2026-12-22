@@ -82,7 +82,7 @@ See `.env.example`. Main settings:
 - `MODEL_ACCESS_KEY` (required)
 - `INFERENCE_BASE_URL` (default: `https://inference.do-ai.run/v1`)
 - `MODEL` (default: `deepseek-v4.1-flash`)
-- `MODEL_FALLBACKS` (default: `qwen3.8-max,openai-gpt-oss-120b`)
+- `MODEL_FALLBACKS` (default: `glm-5.3-flash,openai-gpt-oss-120b`)
 - `CHAT_HISTORY_MAX_TURNS` (default: `12`, per-session memory window)
 - `VISION_MODELS` (default: empty; comma-separated model IDs allowed to receive `image_url` payloads. Leave empty when relying on CV-only screenshot parsing)
 - `SYNERGY_MODEL` (default: `deepseek-v4.1-flash`)
