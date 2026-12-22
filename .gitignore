@@ -19,9 +19,8 @@ backend/models/*.onnx
 backend/data/chroma/
 backend/data/*.jsonl
 
-# Joker classifier artifacts (rebuilt via scripts/build_joker_index.py)
-backend/data/joker_sprites/
-backend/data/joker_index.npz
+# Joker pictures to match against (rebuilt via scripts/build_joker_art.py)
+backend/data/joker_art.npz
 
 # Node
 node_modules/

@@ -1,16 +1,10 @@
-from app.cv.vision_read import merge_reading, parse_reading
+from app.cv.joker_names import ALL_JOKER_NAMES
+from app.cv.vision_read import name_by_art, parse_reading, state_from_reading
 from app.llm.hand_eval import (
     build_hand_eval_note_from_text,
     build_hand_eval_summary_from_text,
     parse_levels_from_text,
 )
-
-LOCAL = {
-    "resources": {"money": 82},
-    "jokers": [{"name": "Joker 1 (unidentified)", "slot": 0}, {"name": "Yorick", "slot": 1}],
-    "hand": [{"rank": "A", "suit": "Hearts"}],
-}
-
 
 def test_parse_reading_keeps_known_values_only():
     reading = parse_reading(
@@ -26,19 +20,6 @@ def test_parse_reading_keeps_known_values_only():
 def test_parse_reading_rejects_junk():
     assert parse_reading("no json") is None
     assert parse_reading("{broken}") is None
-
-
-def test_merge_keeps_numbers_and_local_joker_names():
-    reading = {
-        "jokers": [{"name": "Square Joker", "slot": 0}, {"name": None, "slot": 1}],
-        "hand": [{"rank": "A", "suit": "Hearts"}, {"rank": "A", "suit": "Spades"}],
-    }
-    merged = merge_reading(LOCAL, reading)
-    assert merged["resources"] == {"money": 82}
-    assert [j["name"] for j in merged["jokers"]] == ["Square Joker", "Yorick"]
-    assert len(merged["hand"]) == 2
-    assert merge_reading(LOCAL, None) is LOCAL
-    assert merge_reading(LOCAL, {"jokers": [], "hand": []})["hand"] == LOCAL["hand"]
 
 
 def test_levels_from_text():
@@ -59,7 +40,7 @@ def test_typed_level_changes_the_base_score():
 def test_hand_from_screenshot_is_evaluated():
     state = {"hand": [{"rank": "A", "suit": s} for s in ("Spades", "Hearts", "Clubs", "Diamonds", "Spades", "Clubs")]}
     note = build_hand_eval_note_from_text("What now?", game_state=state)
-    assert "Five of a Kind" in note and "screenshot" in note
+    assert "Five of a Kind" in note and "worked out in code" in note
 
 
 def test_follow_up_game_state_is_checked():
@@ -70,3 +51,35 @@ def test_follow_up_game_state_is_checked():
     assert _parse_game_state("x" * 30_000) is None
     state = _parse_game_state('{"ante": 4, "jokers": "bad", "resources": {"money": 9}, "sidebar": {"x": 1}}')
     assert state["jokers"] == [] and state["resources"] == {"money": 9} and "sidebar" not in state
+
+
+def test_art_names_win_and_land_on_the_nearest_card():
+    model = [
+        {"name": "Mime", "slot": 0, "edition": "foil", "x": 0.30},
+        {"name": None, "slot": 1, "edition": "base", "x": 0.41},
+        {"name": "Joker", "slot": 2, "edition": "base", "x": 0.52},
+    ]
+    art = [{"name": "Scholar", "x": 0.42, "score": 0.95}, {"name": "Yorick", "x": 0.53, "score": 0.95}]
+    named = name_by_art(model, art)
+    assert [j["name"] for j in named] == ["Mime", "Scholar", "Yorick"] and named[0]["edition"] == "foil"
+    # A doubtful match is dropped when there are more matches than cards.
+    unsure = [*art, {"name": "Red Card", "x": 0.8, "score": 0.86}]
+    assert [j["name"] for j in name_by_art(model[1:], unsure)] == ["Scholar", "Yorick"]
+
+
+def test_reading_becomes_the_state():
+    state = state_from_reading(
+        parse_reading(
+            '{"jokers": [{"name": "?"}], "hand": [{"rank": "3", "suit": "Clubs"}], "blind": "The Goad",'
+            ' "target": "1,340,000", "money": 8, "ante": 1, "hands": null, "consumables": ["Ouija"]}'
+        )
+    )
+    assert state["screen_type"] == "hand" and state["low_confidence"] is False
+    assert state["blind"] == {"name": "The Goad", "target": 1340000}
+    assert state["resources"] == {"money": 8} and state["ante"] == 1
+    assert state["jokers"][0]["name"] == "Joker 1 (unidentified)"
+    assert state["consumables"] == [{"name": "Ouija"}]
+
+
+def test_all_150_jokers_are_known():
+    assert len(ALL_JOKER_NAMES) == 150 and {"Golden Joker", "Canio", "To Do List"} <= ALL_JOKER_NAMES

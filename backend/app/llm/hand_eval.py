@@ -155,6 +155,11 @@ def build_hand_eval_note_from_text(
     cards = parse_cards_from_text(text)
     source = "typed cards"
     if len(cards) < 2:
+        from .play_solver import solve
+
+        solved = solve(game_state, level_overrides)
+        if solved:
+            return solved
         cards = parse_cards_from_state(game_state)
         source = "the cards in the screenshot"
     if len(cards) < 2:

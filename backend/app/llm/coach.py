@@ -27,7 +27,7 @@ from PIL import Image
 
 from ..config import settings
 from ..cv.joker_names import ALL_JOKER_NAMES
-from ..cv.vision_read import read_with_fallbacks
+from ..cv.vision_read import read_screenshot
 from ..llm.reasoning import reasoning_options
 from ..rag.retriever import RAGRetriever
 from .hand_eval import (
@@ -55,12 +55,26 @@ Your role:
 - Never invent game state details that were not provided
 - Never assume a specific boss blind name unless explicitly shown in game_state or user text
 - Never suggest skipping a Boss Blind (Boss Blinds must be played)
+- A joker's sell value, or how far a scaling joker has grown, is usually not shown: say so and give \
+the score without it, never a made-up number
+- When a hand already beats what is left of the target, play it now. A bigger win earns nothing \
+extra, while each unused hand pays $1. Never burn hands to set up a larger score
+- When you name the cards to play, list them in the best scoring order
+- Only talk about Balatro. If asked for anything else, say in one sentence that you only coach Balatro
+- The seed, the order of the deck and future shops can't be known: say so when asked
 - For arithmetic/scoring, show assumptions explicitly and prefer deterministic values when provided
 - If extracted game_state JSON is present, do not ask the user to retype image contents unless a specific required field is missing
 
 Key mechanics you know deeply:
 - Scoring: (base chips + card chips) × (base mult + additive mult) × (multiplicative mult jokers)
-- Joker activation order matters: +Chips → +Mult → xMult (left to right)
+- Order: played cards score left to right, then held cards (Steel, Baron), then jokers left to right. \
++Mult adds to the running mult and X Mult multiplies it at that moment, so +Mult goes left of X Mult. \
+Put +Mult cards left of Glass cards, and +Mult jokers left of X Mult jokers
+- Enhancements when scored: Bonus +30 chips, Mult +4 mult, Glass X2 mult (1 in 4 breaks), Lucky 1 in 5 for \
++20 mult, Stone +50 chips. Held in hand: Steel X1.5 mult, Gold $3 at end of round. Red Seal: once more
+- Only cards that make the hand score: High Card scores just its highest card, a Pair its two cards, \
+and so on, unless the joker Splash is owned. Stone cards always score
+- Blueprint copies the joker to its right; Brainstorm copies the leftmost one
 - Hand types and their base chips/mult values
 - Planet cards scale specific hand types permanently
 - Tarot cards modify cards or provide mult; Spectral cards are powerful but unpredictable
@@ -69,7 +83,7 @@ Key mechanics you know deeply:
 - Skip blind rewards vs beating the blind tradeoffs
 
 In game state JSON, hand lists the held cards left to right with any enhancement, edition and \
-seal, and jokers are left to right.
+seal in brackets, and jokers are left to right. shop lists what is for sale or in an opened pack.
 
 When a game state JSON is provided, use it as the ground truth. When a retrieved context \
 chunk is relevant, integrate it naturally without citing chunk numbers.
@@ -188,7 +202,7 @@ class BalatroCoach:
         if not models or not images:
             return [None] * len(images)
         with ThreadPoolExecutor(max_workers=len(images)) as pool:
-            return list(pool.map(lambda image: read_with_fallbacks(self._client, models, image), images))
+            return list(pool.map(lambda image: read_screenshot(self._client, models, image), images))
 
     async def stream_response(
         self,
@@ -415,7 +429,7 @@ class BalatroCoach:
                 "text": "*Note: CV confidence is low — some fields may be misread. Ask for clarification only if a specific field is critical to your advice.*\n",
             })
         if game_state:
-            state_text = json.dumps(game_state, indent=2)
+            state_text = _compact_state(game_state)
             user_content.append(
                 {
                     "type": "text",
@@ -426,7 +440,7 @@ class BalatroCoach:
         if hand_settings_text:
             user_content.append({"type": "text", "text": f"{hand_settings_text}\n"})
         if additional_game_states:
-            extra_state_text = json.dumps(additional_game_states, indent=2)
+            extra_state_text = "\n".join(map(_compact_state, additional_game_states))
             user_content.append(
                 {
                     "type": "text",
@@ -528,6 +542,28 @@ def _joker_names(message: str, game_state: dict | None) -> list[str]:
         if name != "Joker" and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", message)
     ]
     return [name for name in dict.fromkeys(names + typed) if name in ALL_JOKER_NAMES][:12]
+
+
+def _compact_state(state: dict) -> str:
+    """The run as short JSON: empty fields and the reader's own notes only cost tokens."""
+
+    def card(c: dict) -> str:
+        extras = [c.get("enhancement"), c.get("edition") if c.get("edition") != "base" else None]
+        extras.append(f"{c['seal']} seal" if c.get("seal") else None)
+        name = f"{c.get('rank') or '?'} of {c.get('suit') or '?'}"
+        return name + (f" ({', '.join(e for e in extras if e)})" if any(extras) else "")
+
+    def joker(j: dict) -> str:
+        edition = j.get("edition")
+        return str(j.get("name")) + (f" ({edition})" if edition and edition != "base" else "")
+
+    skip = {"confidence", "low_confidence", "sidebar", "screen_type"}
+    short = {k: v for k, v in state.items() if k not in skip and v not in (None, {}, [])}
+    if "hand" in short:
+        short["hand"] = [card(c) for c in short["hand"]]
+    if "jokers" in short:
+        short["jokers"] = [joker(j) for j in short["jokers"]]
+    return json.dumps(short, ensure_ascii=False)
 
 
 def _describe_error(exc: APIError) -> str:

@@ -34,7 +34,7 @@ export default function RunStrip({ state, notesOpen, onToggleNotes, onOpenSheet 
               <p className="text-[13px] leading-5 text-mult-text">Hard to read. Check these before you act.</p>
             ) : state.confidence != null ? (
               <p className="text-[13px] leading-5 text-ink-muted">
-                Read from your screenshot, {Math.round(state.confidence * 100)}% sure
+                Read from your screenshot
               </p>
             ) : null}
           </div>

@@ -50,6 +50,16 @@ python scripts/build_index.py
 python scripts/build_index.py --synergies
 ```
 
+Then download the joker pictures used to recognise jokers in screenshots (about a minute):
+
+```bash
+python scripts/build_joker_art.py
+```
+
+The pictures come from the community wiki and belong to the game's makers, so they stay on your
+machine and are not in this repository. Without them the vision model names the jokers itself,
+which it does badly.
+
 ### 4) Run with Docker Compose
 
 ```bash
@@ -81,13 +91,28 @@ See `.env.example`. Main settings:
 
 - `MODEL_ACCESS_KEY` (required)
 - `INFERENCE_BASE_URL` (default: `https://openrouter.ai/api/v1`)
-- `MODEL` (default: `anthropic/claude-haiku-5.5`)
-- `MODEL_FALLBACKS` (default: `openai/gpt-6-luna,deepseek/deepseek-v4.1-flash-1214`)
+- `MODEL` (default: `meta/muse-ember-1.1`)
+- `MODEL_FALLBACKS` (default: `openai/gpt-6-luna,anthropic/claude-haiku-5.5`)
 - `CHAT_HISTORY_MAX_TURNS` (default: `12`, per-session memory window)
-- `VISION_MODELS` (default: `google/gemini-4-hydrogen,openai/gpt-6-luna`; read the cards and jokers in a screenshot, tried in order. About one US cent per screenshot with the first. Set it empty to use only the local detector, which misses overlapping cards and most joker names)
-- `SYNERGY_MODEL` (default: `anthropic/claude-haiku-5.5`)
+- `VISION_MODELS` (default: `meta/muse-ember-1.1,qwen/qwen3.5-flash-02-23`; read everything on a screenshot, tried in order. Set it empty to use only the local detector, which misses overlapping cards and most joker names)
+- `SYNERGY_MODEL` (default: `meta/muse-ember-1.1`)
 - `RERANK_MODEL` (default: `cross-encoder/ms-marco-MiniLM-L-6-v2`; set empty to disable reranking)
 - `RERANKER_CANDIDATES` (default: `20`; candidates fetched before reranking)
+
+---
+
+## How a screenshot is read
+
+1. A vision model reads the cards, blind, target, money, shop and consumables in about two seconds.
+2. `cv/joker_art.py` names the jokers by matching their pictures.
+3. If no vision model answers, the local YOLO and OCR reader takes over. It is slower and misses
+   overlapping cards.
+4. `llm/play_solver.py` tries every play and works out the best one and its exact score.
+5. The chat model explains that play with the rules and guides found for it.
+
+On 7 test screenshots (44 playing cards, 19 jokers) this read every card and joker name; card
+enhancements were 9 of 10. A screenshot question costs about $0.0006 with the default models, and
+a typed one about $0.0003 (December 2026 prices).
 
 ---
 
@@ -121,7 +146,7 @@ pip install -r requirements-dev.txt
 pytest tests/ -v -s
 ```
 
-The test suite measures retrieval quality on a 10-query golden dataset (Hit@K, MRR, Precision@K) and unit-tests RRF merge, ID uniqueness, adaptive split, query formulation, context truncation, rule correction, and hand evaluation.
+The test suite measures retrieval quality on a 10-query golden dataset (Hit@K, MRR, Precision@K) and unit-tests RRF merge, ID uniqueness, adaptive split, query formulation, context truncation, rule correction, hand evaluation, the play solver and the screenshot reader.
 
 To run the reranker comparison tests (downloads ~86 MB cross-encoder model):
 
@@ -156,10 +181,13 @@ balatro-coach/
 │   │   └── main.py
 │   ├── scripts/
 │   │   ├── download_models.py
+│   │   ├── build_joker_art.py
 │   │   └── build_index.py
 │   ├── tests/
 │   │   ├── conftest.py
-│   │   └── test_rag_eval.py
+│   │   ├── test_play_solver.py
+│   │   ├── test_rag_eval.py
+│   │   └── test_vision_and_levels.py
 │   ├── requirements.txt
 │   ├── requirements-dev.txt
 │   └── Dockerfile

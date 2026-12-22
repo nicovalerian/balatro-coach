@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 WIKI_BASE = "https://balatrowiki.org"
 WIKI_API = f"{WIKI_BASE}/api.php"
-HEADERS = {"User-Agent": "balatro-coach-bot/1.0 (research; non-commercial)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; wiki-reader/1.0)"}
 
 # ── Wiki scraping ─────────────────────────────────────────────────────────────
 
@@ -96,7 +96,11 @@ STRATEGY_GUIDES = [
         "name": "Scoring order and joker positioning",
         "text": (
             "# Scoring Order and Joker Positioning\n\n"
-            "Balatro scoring generally resolves left-to-right across jokers, and order often changes output.\n"
+            "Order: played cards score left to right (chips, enhancement, edition, and any joker that reacts to a scored card), "
+            "then cards held in hand (Steel, Baron), then the other jokers left to right.\n"
+            "Mult is kept as a running total: +Mult adds to it and X Mult multiplies it at that moment. So +Mult cards belong to the "
+            "left of Glass cards, and +Mult jokers to the left of X Mult jokers.\n"
+            "Blueprint copies the joker to its right; Brainstorm copies the leftmost joker.\n\n"
             "As a default optimization heuristic: place chip sources first, additive multiplier next, and "
             "xMult scaling later so multiplicative effects apply to a larger base.\n\n"
             "When uncertain, compare two candidate orders by estimating final value as:\n"
@@ -152,10 +156,11 @@ STRATEGY_GUIDES = [
             "Never advise a player to 'discard to thin the deck' as a strategy, because it has no such effect.\n\n"
             "## How to actually thin the deck\n"
             "The only ways to permanently remove cards from your deck are:\n"
-            "- Selling The Fool tarot card (removes 2 cards permanently from the deck)\n"
-            "- Using certain spectral cards (e.g. Ectoplasm, Hex) which remove cards\n"
-            "- Some joker effects on trigger (e.g. Burnt Joker destroys played cards on scoring)\n"
-            "- The 'Card Removal' voucher mechanic is not available — cards are removed only via explicit effects\n\n"
+            "- The Hanged Man (Tarot) destroys up to 2 cards you choose\n"
+            "- Immolate (Spectral) destroys 5 random cards in hand and gives $20; Familiar, Grim and Incantation each destroy 1 random card and add new ones\n"
+            "- Trading Card (Joker) destroys the card when the first discard of a round is a single card, and pays $3\n"
+            "- Sixth Sense (Joker) destroys a single 6 played as the first hand of a round\n"
+            "- Glass cards have a 1 in 4 chance to break after scoring\n\n"
             "## Why deck thinning matters\n"
             "A smaller deck concentrates key cards: you draw your best scoring cards more often per hand. "
             "Thin decks synergize with Flush-family hands (need 5 of same suit) and set up reliable "
@@ -163,7 +168,7 @@ STRATEGY_GUIDES = [
             "and can leave you card-starved on long blinds.\n\n"
             "## Discard uses that ARE valid\n"
             "- Drawing into a better 5-card hand (shuffle for scoring cards)\n"
-            "- Activating discard-triggered jokers (e.g. Riff-Raff, Green Joker loses mult on discard)\n"
+            "- Activating discard-triggered jokers (e.g. Yorick, Castle, Hit the Road, Burnt Joker, Mail-In Rebate); Green Joker loses mult on a discard\n"
             "- Cycling to find steel/gold cards already in hand\n"
             "Never waste discards unless you have a concrete hand improvement or discard-trigger synergy."
         ),
@@ -179,8 +184,8 @@ STRATEGY_GUIDES = [
             "- The small/big blinds are easy; focus on preserving hands and discards for the boss.\n"
             "- First joker purchase: prioritize universally applicable (e.g. Joker, Jolly Joker) "
             "over narrow build-specific jokers until you know what hand type you're building around.\n"
-            "- Skipping small blind (for a free tag) is often worth it — you lose $1-2 reward but "
-            "gain a tag (extra joker slot, card removal, etc.). Skip if the boss blind is low-pressure.\n\n"
+            "- Skipping small blind (for a free tag) gives a tag, but you lose the reward money "
+            "and the whole shop after it. Early on the shop is usually worth more, unless the tag is a strong one.\n\n"
             "## Ante 2 — Direction\n"
             "- By Ante 2 you should know your primary scoring hand (Pair, Flush, Straight, etc.).\n"
             "- Invest planet cards into that hand type only. Don't spread planets across multiple hands.\n"
@@ -188,7 +193,7 @@ STRATEGY_GUIDES = [
             "- Don't reroll Ante 1/2 shops unless you have excess money or a clear must-have joker.\n\n"
             "## Skip decisions\n"
             "- Skip blinds only when the reward (tag) outweighs the lost blind money.\n"
-            "- Common value skips: Negative Tag (extra joker slot), Foil/Holo/Poly Tag, Card Removal.\n"
+            "- Common value skips: Negative Tag (next base joker in the shop is free and Negative), Rare Tag, Investment Tag.\n"
             "- Never skip if you need the blind score to stay in economy for interest breakpoints.\n"
             "- Boss blinds CANNOT be skipped — always plan a boss clear line."
         ),
@@ -200,15 +205,15 @@ STRATEGY_GUIDES = [
             "## Goal\n"
             "Lock in a scaling engine and compound it. Blind scores grow fast; linear jokers stop working.\n\n"
             "## What to look for in shops\n"
-            "- xMult jokers (Blueprint, Brainstorm, Hologram, DNA) scale multiplicatively — worth more than flat +mult.\n"
+            "- xMult jokers (such as Cavendish, Hologram, Baron) and the copiers Blueprint and Brainstorm multiply the whole score — worth more than flat +mult.\n"
             "- Vouchers that reduce card costs or add joker slots amplify every future shop visit.\n"
-            "- Spectral cards (Foil, Holographic, Polychrome) on a key joker are often worth the deck slot.\n\n"
+            "- Polychrome (X1.5 Mult) or Negative (+1 joker slot) on a joker is worth paying more for.\n\n"
             "## Interest vs. spending\n"
             "Interest caps at $25 ($5/round max). Value of holding $25 is 5x the value of holding $5. "
             "Breaking from $20 to $15 costs you $1/round for every round after — only worth it for "
             "a joker that produces >$1/round in value or that solves an immediate scaling problem.\n\n"
             "## Joker slot management\n"
-            "- 5 joker slots by default; Negative Tag or Joker Stencil can expand effectively.\n"
+            "- 5 joker slots by default; a Negative joker doesn't use one up.\n"
             "- Audit each joker every 2 antes: is it still contributing to your scoring line?\n"
             "- Sell jokers that no longer trigger on your primary hand type.\n\n"
             "## Deck composition mid game\n"
@@ -260,7 +265,7 @@ def _clean_wiki_text(text: str) -> str:
     return text.strip()
 
 
-def _fetch(url: str, delay: float = 1.0) -> BeautifulSoup | None:
+def _fetch(url: str, delay: float = 0.5) -> BeautifulSoup | None:
     try:
         time.sleep(delay)
         r = requests.get(url, headers=HEADERS, timeout=15)
@@ -315,6 +320,9 @@ def scrape_wiki_card(page_url: str) -> list[dict]:
     soup = _fetch(page_url)
     if not soup:
         return []
+    # Hidden tooltip text and the contents list would otherwise be read as part of the page.
+    for junk in soup.select(".metadata, .noprint, #toc, .toc, .navbox"):
+        junk.decompose()
     title = soup.find("h1", {"id": "firstHeading"})
     name = title.get_text(strip=True) if title else page_url.split("/")[-1]
     content_div = soup.find("div", {"id": "mw-content-text"})
@@ -366,7 +374,7 @@ def iter_wiki_cards() -> Iterator[dict]:
     seen: set[str] = set()
     for category in CARD_CATEGORIES:
         for title in _iter_category_members(category, delay=0.4):
-            slug = quote(title.replace(" ", "_"), safe="_()'")
+            slug = quote(title.replace(" ", "_"), safe="_()'!")
             url = f"{WIKI_BASE}/w/{slug}"
             if url in seen:
                 continue
@@ -441,7 +449,7 @@ Format as plain text, no headers needed."""
 def generate_synergy_notes(
     joker_names: list[str],
     client: OpenAI,
-    model: str = "anthropic/claude-haiku-5.5",
+    model: str = "meta/muse-ember-1.1",
 ) -> Iterator[dict]:
     """Generate synergy notes for each joker using serverless inference."""
     for name in joker_names:

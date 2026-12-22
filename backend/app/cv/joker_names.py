@@ -23,7 +23,7 @@ ALL_JOKER_NAMES: frozenset[str] = frozenset([
     "Egg", "Burglar", "Blackboard", "Runner", "Ice Cream",
     "DNA", "Splash", "Blue Joker", "Sixth Sense", "Constellation",
     "Hiker", "Card Sharp", "Red Card", "Madness", "Square Joker",
-    "Seance", "Riff-Raff", "Vampire", "Shortcut", "Hologram",
+    "Séance", "Riff-Raff", "Vampire", "Shortcut", "Hologram",
     "Vagabond", "Baron", "Cloud 9", "Rocket", "Obelisk",
     "Midas Mask", "Luchador", "Photograph", "Gift Card", "Turtle Bean",
     "Erosion", "Reserved Parking", "Flash Card", "Popcorn", "Spare Trousers",
@@ -36,19 +36,20 @@ ALL_JOKER_NAMES: frozenset[str] = frozenset([
     "Matador", "Hit the Road", "The Duo", "The Trio", "The Family",
     "The Order", "The Tribe", "Stuntman", "Invisible Joker", "Brainstorm",
     "Satellite", "Shoot the Moon", "Driver's License", "Cartomancer", "Astronomer",
-    "Burnt Joker", "Bootstraps", "Caino", "Triboulet", "Yorick",
+    "Burnt Joker", "Bootstraps", "Canio", "Triboulet", "Yorick",
     "Chicot", "Perkeo",
     # ── Previously missing ────────────────────────────────────────────────────
     "Faceless Joker",       # earn $4 discarding 3+ face cards at once
     "Green Joker",          # +1 mult per hand played, -1 per discard used each round
     "Superposition",        # Ace + Straight: create a Tarot card
-    "Todo List",            # if played hand matches random hand, earn $4
+    "To Do List",           # if played hand matches random hand, earn $4
     "To the Moon",          # earn $1 more per interest tick
     "Hallucination",        # 1 in 2 chance to create Tarot when any Booster Pack opened
     "Fortune Teller",       # +1 Mult per Tarot card used this run
     "Juggler",              # +1 hand size
     "Drunkard",             # +1 discard each round
-    "Swashbuckler",         # note: already in list above, kept for safety
+    "Golden Joker", "Bull", "Trading Card", "Diet Cola", "Lucky Cat", "Baseball Card",
+    "Mail-In Rebate", "Stone Joker",
 ])
 
 # De-duplicate (frozenset handles it) — use sorted list for stable difflib matching

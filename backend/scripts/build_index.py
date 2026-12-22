@@ -104,7 +104,7 @@ def main():
         persist_dir=settings.chroma_persist_dir,
         embed_model=settings.embed_model,
     )
-    retriever.index_documents(all_docs)
+    retriever.index_documents(all_docs, replace=True)
     print("Done! RAG index is ready.")
 
 

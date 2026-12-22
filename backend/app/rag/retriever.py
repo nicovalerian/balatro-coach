@@ -89,8 +89,9 @@ class RAGRetriever:
 
     # ── Indexing ──────────────────────────────────────────────────────────────
 
-    def index_documents(self, docs: list[dict]) -> None:
-        """Add docs to the appropriate collection. Skips duplicates by id."""
+    def index_documents(self, docs: list[dict], replace: bool = False) -> None:
+        """Add docs to the appropriate collection. With replace, anything not in docs is removed,
+        so a rebuilt index doesn't keep the passages of the old one."""
         card_docs = [d for d in docs if d["metadata"].get("type") == "card"]
         guide_docs = [d for d in docs if d["metadata"].get("type") == "guide"]
 
@@ -101,10 +102,19 @@ class RAGRetriever:
             self._upsert(self._guides, guide_docs)
             self._bm25_guides = None
 
+        if replace:
+            self._drop_all_but(self._cards, card_docs)
+            self._drop_all_but(self._guides, guide_docs)
+
         logger.info(
             "indexed %d card docs, %d guide docs",
             len(card_docs), len(guide_docs),
         )
+
+    def _drop_all_but(self, collection, docs: list[dict]) -> None:
+        stale = sorted(set(collection.get(include=[])["ids"]) - {_make_id(d) for d in docs})
+        for i in range(0, len(stale), 500):
+            collection.delete(ids=stale[i:i+500])
 
     def _upsert(self, collection, docs: list[dict]) -> None:
         ids = [_make_id(d) for d in docs]
@@ -119,7 +129,7 @@ class RAGRetriever:
 
     # ── Lookup by name ────────────────────────────────────────────────────────
 
-    def joker_rules(self, names: list[str], max_chars: int = 450) -> list[dict[str, str]]:
+    def joker_rules(self, names: list[str], max_chars: int = 400) -> list[dict[str, str]]:
         """The opening of each named joker's page, which says what it does."""
         wanted = list(dict.fromkeys(names))
         if not wanted:

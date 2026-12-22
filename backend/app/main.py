@@ -22,7 +22,7 @@ from openai import APIError, AuthenticationError, RateLimitError
 from PIL import Image
 
 from .config import settings
-from .cv.vision_read import merge_reading
+from .cv.vision_read import state_from_reading
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -136,15 +136,23 @@ def _has_reading(state: dict) -> bool:
     )
 
 
-def _read_locally(uploads: list[dict]) -> tuple[list[dict], list[str]]:
-    """The local detector's state for each upload, and what went wrong with any it couldn't read."""
+def _read_screenshots(uploads: list[dict]) -> tuple[list[dict], list[str]]:
+    """The run shown in each upload, and what went wrong with any that couldn't be read.
+
+    The vision model reads a screenshot in about two seconds. The local detector takes several
+    times longer and misses overlapping cards, so it only steps in when no model answers.
+    """
+    readings = _get_coach().read_screenshots([item["image"] for item in uploads])
     states: list[dict] = []
     errors: list[str] = []
-    for item in uploads:
+    for item, reading in zip(uploads, readings):
+        if reading:
+            states.append(state_from_reading(reading))
+            continue
         try:
             states.append(_get_extractor().extract(item["image"]).to_dict())
         except Exception as exc:
-            logger.warning("CV failed for %s, using the vision model alone: %s", item["filename"], exc)
+            logger.warning("Reading %s failed: %s", item["filename"], exc)
             errors.append(f"{item['filename']}: {exc}")
             states.append({"screen_type": "unknown", "low_confidence": True})
     return states, errors
@@ -444,7 +452,6 @@ async def chat(
     uploads = await _read_image_uploads(files, max_files=MAX_CHAT_IMAGES)
     image_bytes_list = [item["bytes"] for item in uploads]
 
-    images: list = [item["image"] for item in uploads]
     known_state = None if uploads else _parse_game_state(game_state_json)
 
     def pick(states: list[dict]) -> tuple[dict | None, list[dict]]:
@@ -453,17 +460,10 @@ async def chat(
 
     async def event_stream() -> AsyncIterator[str]:
         game_state, additional_game_states, cv_errors = known_state, [], []
-        if images:
-            # Both readers start together. The local one is first with the numbers, so the run
-            # strip fills early; the vision model's cards and jokers are merged in after.
-            reading = asyncio.ensure_future(asyncio.to_thread(_get_coach().read_screenshots, images))
-            local_states, cv_errors = await asyncio.to_thread(_read_locally, uploads)
-            game_state, additional_game_states = pick(local_states)
+        if uploads:
+            states, cv_errors = await asyncio.to_thread(_read_screenshots, uploads)
+            game_state, additional_game_states = pick(states)
             if game_state:
-                yield f"data: {json.dumps({'type': 'state', 'data': game_state})}\n\n"
-            full_states = [merge_reading(s, r) for s, r in zip(local_states, await reading)]
-            if full_states != local_states:
-                game_state, additional_game_states = pick(full_states)
                 yield f"data: {json.dumps({'type': 'state', 'data': game_state})}\n\n"
         low_confidence = bool(game_state and game_state.get("low_confidence"))
         cv_failure_reason = " | ".join(cv_errors[:3]) if cv_errors and not game_state else None

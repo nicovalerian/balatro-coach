@@ -26,21 +26,10 @@ from PIL import Image
 
 from .detector import BalatroDetector, Detection
 from .edition import detect_edition
-from .joker_classifier import JokerClassifier
 from .joker_names import ALL_JOKER_NAMES, fuzzy_match_joker
 from .ocr import read_number, read_text
 
 logger = logging.getLogger(__name__)
-
-# Lazy singleton — loaded on first joker crop
-_joker_clf: JokerClassifier | None = None
-
-
-def _get_joker_classifier() -> JokerClassifier:
-    global _joker_clf
-    if _joker_clf is None:
-        _joker_clf = JokerClassifier()
-    return _joker_clf
 
 CARD_RANKS = list("A23456789") + ["10", "J", "Q", "K"]
 
@@ -141,21 +130,17 @@ class StateExtractor:
         joker_dets = _deduplicate_by_center(joker_dets, x_threshold=0.06)
         # Build a lookup: for each joker, find the closest card_description panel
         card_desc_dets = [d for d in entities if d.label == "card_description"]
-        clf = _get_joker_classifier()
         for i, det in enumerate(sorted(joker_dets, key=lambda d: d.x1)):
             confidences.append(det.confidence)
-            # 1. Visual classifier (index-based)
-            name = clf.identify(det.crop) if det.crop else None
-            # 2. OCR on description panel or card crop — fallback
-            if name is None:
-                desc_crop = _find_nearest_description(det, card_desc_dets)
-                crop = desc_crop or det.crop
-                raw = _normalize_ocr_name(read_text(crop) if crop else "")
-                # Use a higher cutoff than the default (0.72) to avoid false
-                # matches on the generic "JOKER" frame text that appears on
-                # every card; only specific strings like "YORICK" score high.
-                name = fuzzy_match_joker(raw, cutoff=0.85) or None
-            # 3. If still unidentified, label clearly so the LLM doesn't invent stats
+            # Read the description panel, or the card itself. The art is matched separately
+            # (joker_art.py) and wins when it recognises a joker.
+            desc_crop = _find_nearest_description(det, card_desc_dets)
+            crop = desc_crop or det.crop
+            raw = _normalize_ocr_name(read_text(crop) if crop else "")
+            # A higher cutoff than the default (0.72), to avoid false matches on the generic
+            # "JOKER" frame text on every card; only strings like "YORICK" score high.
+            name = fuzzy_match_joker(raw, cutoff=0.85)
+            # If unidentified, label clearly so the LLM doesn't invent stats
             if not name:
                 name = f"Joker {i+1} (unidentified)"
             edition = detect_edition(det.crop) if det.crop else "base"

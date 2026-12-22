@@ -1,20 +1,21 @@
 """Per-model reasoning settings, in OpenRouter's request format."""
 
-# A little thinking lets the coach settle the play and the score before it writes; without it,
-# answers contradicted themselves. Thinking counts against the token limit (MAX_OUTPUT_TOKENS),
-# so the limit leaves room for both. Other models get no setting, since some reject it.
-_THINKING_LOW = {
-    "anthropic/claude-haiku-5.5",
-    "openai/gpt-6-luna",
-    "deepseek/deepseek-v4.1-flash-1214",
+# A little thinking lets the coach settle the advice before it writes. It counts against the token
+# limit (MAX_OUTPUT_TOKENS), so the limit leaves room for both. Models not listed here get no
+# setting, since some reject it.
+_CHAT = {
+    "meta/muse-ember-1.1": {"effort": "low"},
+    "openai/gpt-6-luna": {"effort": "low"},
+    "anthropic/claude-haiku-5.5": {"effort": "low"},
+}
+
+# Reading a screenshot needs no thinking. The first refuses to turn it off, so it gets the least.
+_VISION = {
+    "meta/muse-ember-1.1": {"effort": "minimal"},
+    "qwen/qwen3.5-flash-02-23": {"enabled": False},
 }
 
 
-# These refuse to turn thinking off, so they get the least there is.
-_THINKING_MINIMAL = {"google/gemini-4-hydrogen"}
-
-
-def reasoning_options(model_name: str) -> dict:
-    if model_name in _THINKING_MINIMAL:
-        return {"reasoning": {"effort": "minimal"}}
-    return {"reasoning": {"effort": "low"}} if model_name in _THINKING_LOW else {}
+def reasoning_options(model_name: str, vision: bool = False) -> dict:
+    options = (_VISION if vision else _CHAT).get(model_name)
+    return {"reasoning": options} if options else {}
