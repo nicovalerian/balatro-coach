@@ -104,11 +104,14 @@ See `.env.example`. Main settings:
 ## How a screenshot is read
 
 1. A vision model reads the cards, blind, target, money, shop and consumables in about two seconds.
-2. `cv/joker_art.py` names the jokers by matching their pictures.
+2. `cv/joker_art.py` names the jokers, and the jokers and voucher in the shop, by matching their pictures.
 3. If no vision model answers, the local YOLO and OCR reader takes over. It is slower and misses
    overlapping cards.
 4. `llm/play_solver.py` tries every play and works out the best one and its exact score.
-5. The chat model explains that play with the rules and guides found for it.
+5. `game/rules.py` adds the exact rule of every card named in the question or on the screen. The table (`game/rules.json`) holds all 150 jokers and every Tarot, Planet, Spectral, voucher, tag, blind, deck, stake, enhancement, seal, edition, sticker and booster pack. It comes from the [Balatro Wiki](https://balatrowiki.org); after a game update, run `python scripts/build_rules.py`.
+6. The chat model explains that play with those rules and the guides found for it.
+
+A screenshot doesn't show how far a joker such as Yorick or Green Joker has grown. Type it ("Yorick is at X3") and the score counts it; otherwise the answer says which jokers it left out.
 
 On 7 test screenshots (44 playing cards, 19 jokers) this read every card and joker name; card
 enhancements were 9 of 10. A screenshot question costs about $0.0006 with the default models, and

@@ -17,8 +17,11 @@ from openai import OpenAI
 from PIL import Image
 
 from ..config import settings
+from ..game.details import joker_details
+from ..game.rules import RULES, closest
+from ..llm.hand_eval import HAND_BASE
 from ..llm.reasoning import reasoning_options
-from .joker_art import MATCH_MIN, match_jokers
+from .joker_art import MATCH_MIN, match_jokers, match_shop
 from .joker_names import ALL_JOKER_NAMES
 
 logger = logging.getLogger(__name__)
@@ -29,13 +32,16 @@ SUITS = {"Hearts", "Diamonds", "Clubs", "Spades"}
 ENHANCEMENTS = {"bonus", "mult", "wild", "glass", "steel", "stone", "gold", "lucky"}
 EDITIONS = {"foil", "holographic", "polychrome", "negative"}
 SEALS = {"gold", "red", "blue", "purple"}
+FOR_SALE = ("joker", "tarot", "planet", "spectral", "voucher", "booster pack")
+STICKERS = {"eternal", "perishable", "rental"}
 
 _PROMPT = f"""This is a screenshot of the video game Balatro. List what is visible.
 
 Reply with one JSON object and nothing else:
-{{"jokers": [{{"name": str, "edition": str|null, "x": int}}],
- "hand": [{{"rank": str, "suit": str, "enhancement": str|null, "edition": str|null, "seal": str|null}}],
- "played": int, "consumables": [str], "shop": [{{"name": str, "price": int|null}}],
+{{"jokers": [{{"name": str, "edition": str|null, "x": int, "stickers": [str], "debuffed": bool, "text": str|null}}],
+ "hand": [{{"rank": str, "suit": str, "enhancement": str|null, "edition": str|null, "seal": str|null, "debuffed": bool}}],
+ "played": int, "consumables": [str], "shop": [{{"name": str, "price": int|null, "edition": str|null}}],
+ "joker_slots": int|null, "deck_left": int|null, "deck_total": int|null, "hand_type": str|null, "hand_level": int|null,
  "blind": str|null, "boss_effect": str|null, "target": int|null, "round_score": int|null,
  "money": int|null, "hands": int|null, "discards": int|null, "ante": int|null, "round": int|null}}
 
@@ -43,6 +49,10 @@ Reply with one JSON object and nothing else:
 - name must be copied exactly from this list, or "unknown" if you are not sure:
 {", ".join(sorted(ALL_JOKER_NAMES))}
 - x: how far the middle of that joker is from the left edge of the screenshot, in percent of its width.
+- stickers: round badges on a joker's edge: eternal (pink with an infinity sign), perishable (blue), rental (a yellow coin). Empty for none.
+- debuffed: true only when a big red X covers the card.
+- text: the words in that joker's description panel, only if the panel is open, with every number exactly as shown. Otherwise null.
+- joker_slots: the second number of the counter under the jokers, such as 5 in 4/5.
 - hand: the playing cards held along the bottom, left to right. Cards overlap, so count every top-left corner; a counter such as 8/8 under the hand gives the total.
 - rank: 2-10, J, Q, K or A. suit: Hearts, Diamonds, Clubs or Spades. With high-contrast colours, Clubs are blue and Diamonds are orange, so go by the shape.
 - enhancement, by the card's background (null for a plain white card):
@@ -51,9 +61,13 @@ Reply with one JSON object and nothing else:
   wild: several suits mixed on one card. stone: grey rock with no rank or suit.
 - edition: foil, holographic, polychrome, negative, or null. seal: gold, red, blue, purple (a wax stamp), or null.
 - played: how many cards are out on the table being scored, 0 if none. Don't list them in hand.
-- consumables: Tarot, Planet and Spectral cards the player owns (top right), by name.
-- shop: what is for sale, or the choices in an opened booster pack, by name.
+- consumables: Tarot, Planet and Spectral cards the player owns (top right). The name is printed at the bottom of the card.
+- shop: what is for sale, or the choices in an opened booster pack: jokers (names from the list above), Tarot, Planet and Spectral cards, vouchers, booster packs and playing cards, row by row, left to right.
+- deck_left, deck_total: the two numbers under the deck at the bottom right, such as 44/52.
+- hand_type, hand_level: the poker hand named above the blue and red boxes and its lvl, null if none is named.
 - blind: the name at the top left, such as Small Blind or The Goad. boss_effect: the line under it that says what the boss does, or a large message such as "Must play 5 cards". target: "Score at least". ante: the first number of two.
+- booster packs: include Jumbo or Mega when the pack says so.
+- If a Run Info or Collection window covers the screen, its cards are only examples: leave out every card inside it.
 - Read numbers from the panel on the left. Use null for any you can't see, and an empty list for anything that isn't on screen."""
 
 
@@ -84,6 +98,7 @@ def read_cards(client: OpenAI, model: str, image: Image.Image) -> dict | None:
 
 def read_screenshot(client: OpenAI, models: list[str], image: Image.Image) -> dict | None:
     """Cards and jokers from the first model that sees any, with jokers named by their art."""
+    image.load()  # files are read on first use, which two threads at once would break
     with ThreadPoolExecutor(max_workers=1) as pool:
         art = pool.submit(match_jokers, image)
         reading = None
@@ -99,7 +114,15 @@ def read_screenshot(client: OpenAI, models: list[str], image: Image.Image) -> di
     if not reading and not matches:
         return None
     reading = reading or {"jokers": [], "hand": []}
-    return {**reading, "jokers": name_by_art(reading["jokers"], matches)}
+    reading["jokers"] = name_by_art(reading["jokers"], matches)
+    if items := (reading.get("shop") or {}).get("items"):
+        try:
+            kinds = {_for_sale(item) for item in items}
+            matches = match_shop(image, jokers="joker" in kinds, voucher="voucher" in kinds)
+            reading["shop"] = {"items": name_shop_by_art(items, matches)}
+        except Exception as exc:
+            logger.warning("Matching shop art failed: %s", exc)
+    return reading
 
 
 def to_data_url(image: Image.Image) -> str:
@@ -122,13 +145,15 @@ def parse_reading(text: str) -> dict | None:
     if not isinstance(raw, dict):
         return None
 
-    known = {name.lower(): name for name in ALL_JOKER_NAMES}
     jokers = [
         {
-            "name": known.get(str(item.get("name", "")).strip().lower()),
+            "name": closest(_text(item.get("name")), "joker"),
             "slot": slot,
             "edition": _one_of(item.get("edition"), EDITIONS) or "base",
             "x": _fraction(item.get("x")),
+            "stickers": [s for s in map(_lower, _strings(item.get("stickers"))) if s in STICKERS],
+            "debuffed": item.get("debuffed") is True,
+            "text": _text(item.get("text"), 300),
         }
         for slot, item in enumerate(_dicts(raw.get("jokers")))
     ]
@@ -147,6 +172,7 @@ def parse_reading(text: str) -> dict | None:
                 "enhancement": enhancement,
                 "edition": _one_of(item.get("edition"), EDITIONS) or "base",
                 "seal": _one_of(item.get("seal"), SEALS),
+                "debuffed": item.get("debuffed") is True,
             }
         )
     return {"jokers": jokers, "hand": hand, **_run_details(raw)}
@@ -159,22 +185,31 @@ def _run_details(raw: dict) -> dict:
         return {key: n for key, source in keys.items() if (n := _whole(raw.get(source))) is not None}
 
     blind = {
-        **{key: text for key, source in (("name", "blind"), ("effect", "boss_effect")) if (text := _text(raw.get(source)))},
+        **({"name": closest(name, "blind") or name} if (name := _text(raw.get("blind"))) else {}),
+        **({"effect": effect} if (effect := _text(raw.get("boss_effect"))) else {}),
         **numbers(target="target"),
     }
     items = [
-        {"name": name, **({"price": price} if (price := _whole(item.get("price"))) is not None else {})}
+        {
+            "name": closest(name, *FOR_SALE) or name,
+            **({"price": price} if (price := _whole(item.get("price"))) is not None else {}),
+            **({"edition": edition} if (edition := _one_of(item.get("edition"), EDITIONS)) else {}),
+        }
         for item in _dicts(raw.get("shop"))
         if (name := _text(item.get("name")))
     ]
-    owned = raw.get("consumables")
+    hand_type = next((h for h in HAND_BASE if h.lower() == _lower(raw.get("hand_type"))), None)
+    level = _whole(raw.get("hand_level"))
     details = {
         "score": numbers(current="round_score"),
         "resources": numbers(hands="hands", discards="discards", money="money"),
         "blind": blind,
         "shop": {"items": items} if items else {},
-        "consumables": [{"name": name} for c in (owned if isinstance(owned, list) else []) if (name := _text(c))],
-        **numbers(ante="ante", round="round"),
+        "consumables": [
+            {"name": closest(name, "tarot", "planet", "spectral") or name} for name in _strings(raw.get("consumables"))
+        ],
+        "hand_levels": {hand_type: level} if hand_type and level else {},
+        **numbers(ante="ante", round="round", joker_slots="joker_slots", deck_left="deck_left", deck_total="deck_total"),
     }
     return {key: value for key, value in details.items() if value not in ({}, [])}
 
@@ -205,11 +240,45 @@ def name_by_art(jokers: list[dict], matches: list[dict]) -> list[dict]:
         names[i] = match["name"]
     # A close match means nothing covers the art, so any edition the model saw there is a mistake.
     plain = {i for i, m in zip(slots, matches) if m["score"] >= MATCH_MIN}
-    return [_joker(name, i, None if i in plain else jokers[i]) for i, name in enumerate(names)]
+    return [_joker(name, i, jokers[i], plain=i in plain) for i, name in enumerate(names)]
 
 
-def _joker(name: str | None, slot: int, read: dict | None = None) -> dict:
-    return {"name": name, "slot": slot, "edition": (read or {}).get("edition", "base")}
+def name_shop_by_art(items: list[dict], matches: list[dict]) -> list[dict]:
+    """The shop's jokers and voucher under the names their art gave. Everything else for sale has
+    its name printed on it, so the model's reading stands."""
+    items = [dict(item) for item in items]
+    for kind in ("joker", "voucher"):
+        found = [m for m in matches if RULES[m["name"]]["kind"] == kind]
+        listed = [i for i, item in enumerate(items) if _for_sale(item) == kind]
+        right = {items[i]["name"] for i in listed} & {m["name"] for m in found}
+        if len(found) != len(listed):
+            # Which goes with which is only certain for the ones both agree on.
+            listed = [i for i in listed if items[i]["name"] not in right]
+            found = [m for m in found if m["name"] not in right]
+        for i, match in zip(listed, found):
+            items[i]["name"] = match["name"]
+        items += [{"name": match["name"]} for match in found[len(listed) :]]
+    return items
+
+
+def _for_sale(item: dict) -> str:
+    """What an item in the shop is. Unsure readings come back as "unknown" or just "Voucher"."""
+    if item["name"] in RULES:
+        return RULES[item["name"]]["kind"]
+    name = item["name"].lower()
+    return "voucher" if "voucher" in name else "joker" if name in ("unknown", "joker") else ""
+
+
+def _joker(name: str | None, slot: int, read: dict | None = None, plain: bool = False) -> dict:
+    """One joker under its final name. plain: its art was seen clearly, so it has no edition."""
+    read = read or {}
+    return {
+        "name": name,
+        "slot": slot,
+        "edition": "base" if plain else read.get("edition", "base"),
+        **{key: read[key] for key in ("stickers", "debuffed") if read.get(key)},
+        **(joker_details(name, read["text"], panel=True) if name and read.get("text") else {}),
+    }
 
 
 def state_from_reading(reading: dict) -> dict:
@@ -244,8 +313,16 @@ def _whole(value: object) -> int | None:
     return int(value) if isinstance(value, (int, float)) and value >= 0 else None
 
 
-def _text(value: object) -> str:
-    return " ".join(str(value).split())[:120] if isinstance(value, str) else ""
+def _text(value: object, limit: int = 120) -> str:
+    return " ".join(value.split())[:limit] if isinstance(value, str) else ""
+
+
+def _lower(value: object) -> str:
+    return _text(value).lower()
+
+
+def _strings(value: object) -> list[str]:
+    return [text for item in value if (text := _text(item))] if isinstance(value, list) else []
 
 
 def _dicts(value: object) -> list[dict]:

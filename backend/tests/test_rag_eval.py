@@ -396,14 +396,6 @@ class TestRuleCorrection:
 class TestHandEval:
     """Deterministic hand evaluation is correct."""
 
-    def test_royal_flush_detected(self):
-        from app.llm.hand_eval import parse_cards_from_text, evaluate_best_hand
-
-        cards = parse_cards_from_text("AH KH QH JH 10H")
-        best = evaluate_best_hand(cards)
-        assert best is not None
-        assert best.hand_name == "Royal Flush"
-
     def test_pair_base_score(self):
         from app.llm.hand_eval import compute_hand_stats
 
@@ -426,22 +418,3 @@ class TestHandEval:
         fhh_chips, fhh_mult = compute_hand_stats("Flush House", level=1)
         assert fhh_chips > fh_chips
         assert fhh_mult > fh_mult
-
-    def test_wheel_straight_detected(self):
-        from app.llm.hand_eval import parse_cards_from_text, evaluate_best_hand
-
-        # A-2-3-4-5 (wheel straight)
-        cards = parse_cards_from_text("AH 2D 3C 4S 5H")
-        best = evaluate_best_hand(cards)
-        assert best is not None
-        assert best.hand_name == "Straight"
-
-    def test_flush_five_highest_priority(self):
-        from app.llm.hand_eval import parse_cards_from_text, evaluate_best_hand
-
-        # Five aces of same suit (not a real Balatro deck possibility but tests logic)
-        from app.llm.hand_eval import ParsedCard
-        cards = [ParsedCard("A", "Hearts")] * 5
-        best = evaluate_best_hand(cards)
-        assert best is not None
-        assert best.hand_name == "Flush Five"

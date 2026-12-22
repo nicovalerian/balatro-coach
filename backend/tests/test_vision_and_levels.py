@@ -1,10 +1,8 @@
 from app.cv.joker_names import ALL_JOKER_NAMES
-from app.cv.vision_read import name_by_art, parse_reading, state_from_reading
-from app.llm.hand_eval import (
-    build_hand_eval_note_from_text,
-    build_hand_eval_summary_from_text,
-    parse_levels_from_text,
-)
+from app.cv.vision_read import name_by_art, name_shop_by_art, parse_reading, state_from_reading
+from app.game.details import board_for
+from app.llm.hand_eval import parse_levels_from_text
+from app.llm.play_solver import solve
 
 def test_parse_reading_keeps_known_values_only():
     reading = parse_reading(
@@ -13,7 +11,8 @@ def test_parse_reading_keeps_known_values_only():
     )
     assert [j["name"] for j in reading["jokers"]] == ["Square Joker", None]
     assert reading["hand"] == [
-        {"rank": "A", "suit": "Spades", "enhanced": True, "enhancement": "steel", "edition": "base", "seal": None}
+        {"rank": "A", "suit": "Spades", "enhanced": True, "enhancement": "steel", "edition": "base", "seal": None,
+         "debuffed": False}
     ]
 
 
@@ -33,14 +32,8 @@ def test_levels_from_text():
 
 def test_typed_level_changes_the_base_score():
     text = "Ks Kh Kd 7c 7d, level 3 Full House"
-    summary = build_hand_eval_summary_from_text(text, level_overrides=parse_levels_from_text(text))
-    assert "(90 + 44) × 8 = **1072**" in summary
-
-
-def test_hand_from_screenshot_is_evaluated():
-    state = {"hand": [{"rank": "A", "suit": s} for s in ("Spades", "Hearts", "Clubs", "Diamonds", "Spades", "Clubs")]}
-    note = build_hand_eval_note_from_text("What now?", game_state=state)
-    assert "Five of a Kind" in note and "worked out in code" in note
+    summary = solve(board_for(text, None)[0], parse_levels_from_text(text)).summary()
+    assert "134 × 8 = **1,072**" in summary
 
 
 def test_follow_up_game_state_is_checked():
@@ -81,6 +74,33 @@ def test_reading_becomes_the_state():
     assert state["consumables"] == [{"name": "Ouija"}]
 
 
+def test_shop_jokers_and_vouchers_take_the_name_of_their_art():
+    items = [{"name": n} for n in ("Raised Fist", "Showman", "Overstock", "Buffoon Pack", "K of Hearts")]
+    art = [{"name": n, "x": 0.5, "score": 0.95} for n in ("Raised Fist", "Hack", "Planet Merchant")]
+    assert [i["name"] for i in name_shop_by_art(items, art)] == [
+        "Raised Fist", "Hack", "Planet Merchant", "Buffoon Pack", "K of Hearts",
+    ]
+    # One joker the art didn't recognise keeps the model's name, and one the model missed is added.
+    assert [i["name"] for i in name_shop_by_art(items[:2], art[:1])] == ["Raised Fist", "Showman"]
+    assert [i["name"] for i in name_shop_by_art(items[:1], art[:2])] == ["Raised Fist", "Hack"]
+
+
+def test_everything_else_on_screen_is_read():
+    reading = parse_reading(
+        '{"jokers": [{"name": "Green Joker", "stickers": ["Eternal", "shiny"], "text": "+1 Mult per hand (Currently +12 Mult)"},'
+        ' {"name": "The Order", "debuffed": true}], "hand": [], "consumables": ["LOVERS", "Urnaus"],'
+        ' "shop": [{"name": "Mega Celestial pack", "price": 8}, {"name": "Overstock"}, {"name": "K of Hearts"}],'
+        ' "blind": "the goad", "joker_slots": 5, "deck_left": 44, "deck_total": 52, "hand_type": "Two Pair", "hand_level": 3}'
+    )
+    state = state_from_reading({**reading, "jokers": name_by_art(reading["jokers"], [])})
+    green, order = state["jokers"]
+    assert green["value"] == 12 and green["stickers"] == ["eternal"] and order["debuffed"]
+    assert [c["name"] for c in state["consumables"]] == ["The Lovers", "Uranus"]
+    assert [i["name"] for i in state["shop"]["items"]] == ["Mega Celestial Pack", "Overstock", "K of Hearts"]
+    assert state["blind"]["name"] == "The Goad" and state["hand_levels"] == {"Two Pair": 3}
+    assert (state["joker_slots"], state["deck_left"], state["deck_total"]) == (5, 44, 52)
+
+
 def test_all_150_jokers_are_known():
     assert len(ALL_JOKER_NAMES) == 150 and {"Golden Joker", "Canio", "To Do List"} <= ALL_JOKER_NAMES
 
@@ -112,3 +132,13 @@ def test_site_limit_covers_every_visitor(monkeypatch):
     ask, _ = _fresh_limits(monkeypatch, ((20, 600),), (3, 86_400))
     assert [ask(ip) for ip in "abc"] == [0, 0, 0]
     assert ask("d") == 86_400
+
+
+def test_wee_joker_is_told_from_joker_by_its_size():
+    from app.cv.joker_art import _joker_or_wee
+
+    big, wee, other = ({"name": n, "width": w} for n, w in (("Wee Joker", 0.09), ("Joker", 0.063), ("Mime", 0.09)))
+    assert _joker_or_wee(big, [big, other], 0.07) == "Joker"
+    assert _joker_or_wee(wee, [wee, other], 0.07) == "Wee Joker"
+    assert _joker_or_wee(wee, [wee], 0.07) == "Wee Joker"
+    assert _joker_or_wee(other, [other], 0.07) == "Mime"

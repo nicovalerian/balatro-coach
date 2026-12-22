@@ -1,9 +1,9 @@
 """
-Names the player's jokers by matching their art against pictures of all 150.
+Names jokers, and the shop's vouchers, by matching their art against pictures of all of them.
 
 Vision models read playing cards well but are poor at naming jokers, and the ones that manage it
 cost twenty times more. The art is fixed pixel art, so plain template matching does it better:
-look along the top row for each joker's picture, at every likely size.
+look along each row of cards for every picture, at every likely size.
 
 The pictures come from the community wiki through scripts/build_joker_art.py. They are only used
 to compare against and are not part of the repository. Without them this returns nothing and the
@@ -19,14 +19,22 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from .joker_names import ALL_JOKER_NAMES
+
 logger = logging.getLogger(__name__)
 
 ART_PATH = Path(__file__).parent.parent.parent / "data" / "joker_art.npz"
 
 ART_W = 71  # a joker's width in the game's own pixels
-TOP_ROW = 0.34  # the jokers a player owns are in the top third of the screen
+PALE = 0.7  # a few jokers are nearly white themselves, so they only need most of their own contrast
+TOP_ROW = (0.0, 0.34)  # the jokers a player owns are in the top third of the screen
+SHOP_ROW = (0.34, 0.80)  # cards for sale or in an open pack
+VOUCHER_BOX = (0.28, 0.56, 0.62, 0.98)  # left, right, top and bottom of the shop's voucher corner
+VOUCHER_SCALES = np.arange(1.6, 2.9, 0.06)
+VOUCHER_MIN, VOUCHER_LEAD = 0.5, 0.05  # their shimmer lowers the score, but the right one still leads
 SCREEN_H = 1080
-SCALES = np.arange(1.75, 3.5, 0.15)  # screen pixels per game pixel, on a 1080-line screen
+SCALES = np.arange(1.55, 3.5, 0.15)  # screen pixels per game pixel, on a 1080-line screen
+SMALLEST = 1.95  # any smaller and only Wee Joker, drawn at 70% size, can be right
 COARSE_W, FINE_W = 24, 60  # template widths: find candidates small, confirm them larger
 COARSE_MIN = 0.55
 MATCH_MIN = 0.90  # plain cards score 0.91 to 0.99; the best wrong match seen was 0.88
@@ -36,16 +44,69 @@ VISIBLE = 0.72  # the share of a card still showing when the next one overlaps i
 
 
 def match_jokers(image: Image.Image) -> list[dict]:
-    """[{"name", "x", "score"}] for each joker recognised, left to right. x is the card's middle, 0 to 1."""
-    templates = _templates()
+    """[{"name", "x", "score"}] for each owned joker recognised, left to right. x is the card's middle, 0 to 1."""
+    return _match(_frame(image), TOP_ROW, {n: t for n, t in _templates().items() if n in ALL_JOKER_NAMES})
+
+
+def match_shop(image: Image.Image, jokers: bool = True, voucher: bool = True) -> list[dict]:
+    """The same for the jokers and the voucher for sale; skip either when the shop has none.
+    Jokers must match closely: a shop has a lot else in it."""
+    frame, templates = _frame(image), _templates()
+    found = []
+    if jokers:
+        matches = _match(frame, SHOP_ROW, {n: t for n, t in templates.items() if n in ALL_JOKER_NAMES})
+        found += [match for match in matches if match["score"] >= MATCH_MIN]
+    if voucher and (best := _match_voucher(frame, {n: t for n, t in templates.items() if n not in ALL_JOKER_NAMES})):
+        found.append(best)
+    return found
+
+
+def _match_voucher(frame: np.ndarray, templates: dict) -> dict | None:
+    height, width = frame.shape[:2]
+    left, right, top, bottom = VOUCHER_BOX
+    box = frame[int(top * height) : int(bottom * height), int(left * width) : int(right * width)]
+    best: dict[str, tuple[float, float]] = {}
+    for scale in VOUCHER_SCALES:
+        shrink = FINE_W / (ART_W * scale * height / SCREEN_H)
+        small = _shrink(box, shrink)
+        for name, sizes in templates.items():
+            template = sizes[FINE_W]
+            if small.shape[0] < template.shape[0] or small.shape[1] < template.shape[1]:
+                continue
+            _, score, _, (x, _) = cv2.minMaxLoc(cv2.matchTemplate(small, template, cv2.TM_CCOEFF_NORMED))
+            if score > best.get(name, (0.0, 0.0))[0]:
+                best[name] = (score, left + (x + FINE_W / 2) / shrink / width)
+    ranked = sorted(best.items(), key=lambda item: -item[1][0])
+    if len(ranked) < 2:
+        return None
+    (name, (score, x)), (_, (second, _)) = ranked[:2]
+    clear = score >= VOUCHER_MIN and score - second >= VOUCHER_LEAD
+    return {"name": name, "x": x, "score": score} if clear else None
+
+
+def _frame(image: Image.Image) -> np.ndarray:
+    return cv2.cvtColor(np.asarray(image.convert("RGB")), cv2.COLOR_RGB2BGR)
+
+
+def _match(frame: np.ndarray, band: tuple[float, float], templates: dict) -> list[dict]:
     if not templates:
         return []
-    frame = cv2.cvtColor(np.asarray(image.convert("RGB")), cv2.COLOR_RGB2BGR)
     height, width = frame.shape[:2]
-    row = frame[: int(height * TOP_ROW)]
+    row = frame[int(height * band[0]) : int(height * band[1])]
     coarse = _candidates(row, height, templates)
     found = [match for c in coarse if (match := _confirm(row, height, width, templates, *c))]
-    return _best_per_card(found)
+    smallest = ART_W * SMALLEST * height / SCREEN_H / width
+    cards = _best_per_card([m for m in found if m["width"] >= smallest or m["name"] == "Wee Joker"])
+    return [{"name": _joker_or_wee(m, cards, smallest), "x": m["x"], "score": m["score"]} for m in cards]
+
+
+def _joker_or_wee(match: dict, cards: list[dict], smallest: float) -> str:
+    """Joker and Wee Joker are the same picture, so only the size next to the other jokers tells them apart."""
+    if match["name"] not in ("Joker", "Wee Joker"):
+        return match["name"]
+    others = [m["width"] for m in cards if m["name"] not in ("Joker", "Wee Joker")]
+    usual = 0.85 * max(others) if others else smallest
+    return "Wee Joker" if match["width"] < usual else "Joker"
 
 
 def _candidates(row: np.ndarray, height: int, templates: dict) -> list[tuple[str, float, float]]:
@@ -55,6 +116,8 @@ def _candidates(row: np.ndarray, height: int, templates: dict) -> list[tuple[str
         shrink = COARSE_W / (ART_W * scale * height / SCREEN_H)
         small = _shrink(row, shrink)
         for name, sizes in templates.items():
+            if scale < SMALLEST - 0.1 and name != "Wee Joker":
+                continue
             template = sizes[COARSE_W]
             if small.shape[0] < template.shape[0] or small.shape[1] < template.shape[1]:
                 continue
@@ -93,7 +156,7 @@ def _confirm(row, height, width, templates, name: str, scale: float, left: float
             y = scores.max(axis=1).argmax()
             patch = window[y : y + template.shape[0], x : x + template.shape[1]]
             best = {"contrast": float(patch.std()), "width": ART_W * s * height / SCREEN_H / width, "name": name, "x": (x0 + (x + FINE_W / 2) / shrink) / width, "score": float(score)}
-    return best if best and best["score"] >= SHINY_MIN and best["contrast"] >= FLAT else None
+    return best if best and best["score"] >= SHINY_MIN and best["contrast"] >= min(FLAT, PALE * float(template.std())) else None
 
 
 def _best_per_card(found: list[dict]) -> list[dict]:
@@ -104,7 +167,7 @@ def _best_per_card(found: list[dict]) -> list[dict]:
         room = match["width"] * (0.5 if match["score"] >= MATCH_MIN else 0.95)
         if all(abs(match["x"] - other["x"]) > room for other in kept):
             kept.append(match)
-    return [{key: m[key] for key in ("name", "x", "score")} for m in sorted(kept, key=lambda m: m["x"])]
+    return sorted(kept, key=lambda m: m["x"])
 
 
 def _shrink(image: np.ndarray, factor: float) -> np.ndarray:

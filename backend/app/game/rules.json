@@ -1,0 +1,1692 @@
+{
+ "Joker": {
+  "kind": "joker",
+  "text": "+4 Mult",
+  "rarity": "Common",
+  "cost": 2
+ },
+ "Greedy Joker": {
+  "kind": "joker",
+  "text": "Played cards with Diamond suit give +3 Mult when scored",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Lusty Joker": {
+  "kind": "joker",
+  "text": "Played cards with Heart suit give +3 Mult when scored",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Wrathful Joker": {
+  "kind": "joker",
+  "text": "Played cards with Spade suit give +3 Mult when scored",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Gluttonous Joker": {
+  "kind": "joker",
+  "text": "Played cards with Club suit give +3 Mult when scored",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Jolly Joker": {
+  "kind": "joker",
+  "text": "+8 Mult if played hand contains a Pair",
+  "rarity": "Common",
+  "cost": 3
+ },
+ "Zany Joker": {
+  "kind": "joker",
+  "text": "+12 Mult if played hand contains a Three of a Kind",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Mad Joker": {
+  "kind": "joker",
+  "text": "+10 Mult if played hand contains a Two Pair",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Crazy Joker": {
+  "kind": "joker",
+  "text": "+12 Mult if played hand contains a Straight",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Droll Joker": {
+  "kind": "joker",
+  "text": "+10 Mult if played hand contains a Flush",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Sly Joker": {
+  "kind": "joker",
+  "text": "+50 Chips if played hand contains a Pair",
+  "rarity": "Common",
+  "cost": 3
+ },
+ "Wily Joker": {
+  "kind": "joker",
+  "text": "+100 Chips if played hand contains a Three of a Kind",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Clever Joker": {
+  "kind": "joker",
+  "text": "+80 Chips if played hand contains a Two Pair",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Devious Joker": {
+  "kind": "joker",
+  "text": "+100 Chips if played hand contains a Straight",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Crafty Joker": {
+  "kind": "joker",
+  "text": "+80 Chips if played hand contains a Flush",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Half Joker": {
+  "kind": "joker",
+  "text": "+20 Mult if played hand contains 3 or fewer cards",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Joker Stencil": {
+  "kind": "joker",
+  "text": "X1 Mult for each empty joker slot, counting Joker Stencil's own slot as empty",
+  "rarity": "Uncommon",
+  "cost": 8
+ },
+ "Four Fingers": {
+  "kind": "joker",
+  "text": "All Flushes and Straights can be made with 4 cards",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Mime": {
+  "kind": "joker",
+  "text": "Retriggers the abilities of cards held in hand (Steel, Baron, Shoot the Moon, Raised Fist and so on)",
+  "rarity": "Uncommon",
+  "cost": 5
+ },
+ "Credit Card": {
+  "kind": "joker",
+  "text": "Go up to -$20 in debt",
+  "rarity": "Common",
+  "cost": 1
+ },
+ "Ceremonial Dagger": {
+  "kind": "joker",
+  "text": "When Blind is selected, destroy Joker to the right and permanently add double its sell value to this Mult",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Banner": {
+  "kind": "joker",
+  "text": "+30 Chips for each remaining discard",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Mystic Summit": {
+  "kind": "joker",
+  "text": "+15 Mult when 0 discards remaining",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Marble Joker": {
+  "kind": "joker",
+  "text": "Adds one Stone card to the deck when Blind is selected",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Loyalty Card": {
+  "kind": "joker",
+  "text": "X4 Mult on every 6th hand played, nothing on the five before it",
+  "rarity": "Uncommon",
+  "cost": 5
+ },
+ "8 Ball": {
+  "kind": "joker",
+  "text": "1 in 4 chance for each played 8 to create a Tarot card when scored (Must have room)",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Misprint": {
+  "kind": "joker",
+  "text": "+0-23 Mult",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Dusk": {
+  "kind": "joker",
+  "text": "Retrigger all played cards in final hand of the round",
+  "rarity": "Uncommon",
+  "cost": 5
+ },
+ "Raised Fist": {
+  "kind": "joker",
+  "text": "Adds double the rank of lowest ranked card held in hand to Mult",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Chaos the Clown": {
+  "kind": "joker",
+  "text": "1 free Reroll per shop",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Fibonacci": {
+  "kind": "joker",
+  "text": "Each played Ace, 2, 3, 5, or 8 gives +8 Mult when scored",
+  "rarity": "Uncommon",
+  "cost": 8
+ },
+ "Steel Joker": {
+  "kind": "joker",
+  "text": "Gives X0.2 Mult for each Steel Card in your full deck",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Scary Face": {
+  "kind": "joker",
+  "text": "Played face cards give +30 Chips when scored",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Abstract Joker": {
+  "kind": "joker",
+  "text": "+3 Mult for each Joker card",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Delayed Gratification": {
+  "kind": "joker",
+  "text": "Earn $2 per discard if no discards are used by end of the round",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Hack": {
+  "kind": "joker",
+  "text": "Retrigger each played 2, 3, 4, or 5",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Pareidolia": {
+  "kind": "joker",
+  "text": "All cards are considered face cards",
+  "rarity": "Uncommon",
+  "cost": 5
+ },
+ "Gros Michel": {
+  "kind": "joker",
+  "text": "+15 Mult. 1 in 6 chance to be destroyed at the end of the round",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Even Steven": {
+  "kind": "joker",
+  "text": "Played cards with even rank give +4 Mult when scored (10, 8, 6, 4, 2)",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Odd Todd": {
+  "kind": "joker",
+  "text": "Played cards with odd rank give +31 Chips when scored (A, 9, 7, 5, 3)",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Scholar": {
+  "kind": "joker",
+  "text": "Played Aces give +20 Chips and +4 Mult when scored",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Business Card": {
+  "kind": "joker",
+  "text": "Played face cards have a 1 in 2 chance to give $2 when scored",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Supernova": {
+  "kind": "joker",
+  "text": "Adds the number of times this poker hand has been played this run to Mult, this play included",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Ride the Bus": {
+  "kind": "joker",
+  "text": "Gains +1 Mult for each hand in a row without a scoring face card, and drops to 0 when one scores",
+  "rarity": "Common",
+  "cost": 6
+ },
+ "Space Joker": {
+  "kind": "joker",
+  "text": "1 in 4 chance to upgrade level of played poker hand",
+  "rarity": "Uncommon",
+  "cost": 5
+ },
+ "Egg": {
+  "kind": "joker",
+  "text": "Gains $3 of sell value at end of round",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Burglar": {
+  "kind": "joker",
+  "text": "When Blind is selected, gain +3 Hands and lose all discards",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Blackboard": {
+  "kind": "joker",
+  "text": "X3 Mult if all cards held in hand are Spades or Clubs",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Runner": {
+  "kind": "joker",
+  "text": "Gains +15 Chips if played hand contains a Straight",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Ice Cream": {
+  "kind": "joker",
+  "text": "+100 Chips, minus 5 Chips for every hand played",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "DNA": {
+  "kind": "joker",
+  "text": "If first hand of round has only 1 card, add a permanent copy to deck and draw it to hand",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "Splash": {
+  "kind": "joker",
+  "text": "Every played card counts in scoring",
+  "rarity": "Common",
+  "cost": 3
+ },
+ "Blue Joker": {
+  "kind": "joker",
+  "text": "+2 Chips for each remaining card in deck",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Sixth Sense": {
+  "kind": "joker",
+  "text": "If first hand of round is a single 6, destroy it and create a Spectral card (Must have room)",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Constellation": {
+  "kind": "joker",
+  "text": "This Joker gains X0.1 Mult every time a Planet card is used",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Hiker": {
+  "kind": "joker",
+  "text": "Every played card permanently gains +5 Chips when scored",
+  "rarity": "Uncommon",
+  "cost": 5
+ },
+ "Faceless Joker": {
+  "kind": "joker",
+  "text": "Earn $5 if 3 or more face cards are discarded at the same time",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Green Joker": {
+  "kind": "joker",
+  "text": "Gains +1 Mult per hand played, loses 1 Mult per discard",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Superposition": {
+  "kind": "joker",
+  "text": "Create a Tarot card if poker hand contains an Ace and a Straight (Must have room)",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "To Do List": {
+  "kind": "joker",
+  "text": "Earn $4 if the played hand is the type named on the card. The type changes every round",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Cavendish": {
+  "kind": "joker",
+  "text": "X3 Mult. 1 in 1000 chance to be destroyed at the end of the round. Only appears once Gros Michel has been destroyed",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Card Sharp": {
+  "kind": "joker",
+  "text": "X3 Mult if played poker hand has already been played this round",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Red Card": {
+  "kind": "joker",
+  "text": "This Joker gains +3 Mult when any Booster Pack is skipped",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Madness": {
+  "kind": "joker",
+  "text": "When Small Blind or Big Blind is selected, gain X0.5 Mult and destroy a random Joker",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Square Joker": {
+  "kind": "joker",
+  "text": "This Joker gains +4 Chips if played hand has exactly 4 cards",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Séance": {
+  "kind": "joker",
+  "text": "If poker hand is a Straight Flush, create a random Spectral card (Must have room)",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Riff-Raff": {
+  "kind": "joker",
+  "text": "When Blind is selected, create 2 Common Jokers (Must have room)",
+  "rarity": "Common",
+  "cost": 6
+ },
+ "Vampire": {
+  "kind": "joker",
+  "text": "Gains X0.1 Mult per scoring enhanced card, and removes the enhancement before the card scores",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Shortcut": {
+  "kind": "joker",
+  "text": "Allows Straights to be made with gaps of 1 rank (ex: 10 8 6 5 3)",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Hologram": {
+  "kind": "joker",
+  "text": "This Joker gains X0.25 Mult every time a playing card is added to your deck",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Vagabond": {
+  "kind": "joker",
+  "text": "Create a Tarot card if hand is played with $4 or less",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "Baron": {
+  "kind": "joker",
+  "text": "Each King held in hand gives X1.5 Mult",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "Cloud 9": {
+  "kind": "joker",
+  "text": "Earn $1 for each 9 in your full deck at end of round",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Rocket": {
+  "kind": "joker",
+  "text": "Earn $1 at end of round. Payout increases by $2 when Boss Blind is defeated",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Obelisk": {
+  "kind": "joker",
+  "text": "Gains X0.2 Mult for each hand in a row that isn't your most played hand type, and resets when it is",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "Midas Mask": {
+  "kind": "joker",
+  "text": "Played face cards that score become Gold cards before they score, losing any other enhancement",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Luchador": {
+  "kind": "joker",
+  "text": "Sell this card to disable the current Boss Blind",
+  "rarity": "Uncommon",
+  "cost": 5
+ },
+ "Photograph": {
+  "kind": "joker",
+  "text": "First played face card gives X2 Mult when scored",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Gift Card": {
+  "kind": "joker",
+  "text": "Add $1 of sell value to every Joker and Consumable card at end of round",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Turtle Bean": {
+  "kind": "joker",
+  "text": "+5 hand size, reduces by 1 each round",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Erosion": {
+  "kind": "joker",
+  "text": "+4 Mult for each card your full deck is below its starting size (52 for most decks)",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Reserved Parking": {
+  "kind": "joker",
+  "text": "Each face card held in hand has a 1 in 2 chance to give $1",
+  "rarity": "Common",
+  "cost": 6
+ },
+ "Mail-In Rebate": {
+  "kind": "joker",
+  "text": "Earn $5 for each discarded card of the rank named on the card. The rank changes every round",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "To the Moon": {
+  "kind": "joker",
+  "text": "Earn an extra $1 of interest for every $5 you have at end of round",
+  "rarity": "Uncommon",
+  "cost": 5
+ },
+ "Hallucination": {
+  "kind": "joker",
+  "text": "1 in 2 chance to create a Tarot card when any Booster Pack is opened (Must have room)",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Fortune Teller": {
+  "kind": "joker",
+  "text": "+1 Mult per Tarot card used this run",
+  "rarity": "Common",
+  "cost": 6
+ },
+ "Juggler": {
+  "kind": "joker",
+  "text": "+1 hand size",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Drunkard": {
+  "kind": "joker",
+  "text": "+1 discard each round",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Stone Joker": {
+  "kind": "joker",
+  "text": "Gives +25 Chips for each Stone Card in your full deck",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Golden Joker": {
+  "kind": "joker",
+  "text": "Earn $4 at end of round",
+  "rarity": "Common",
+  "cost": 6
+ },
+ "Lucky Cat": {
+  "kind": "joker",
+  "text": "This Joker gains X0.25 Mult every time a Lucky card successfully triggers",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Baseball Card": {
+  "kind": "joker",
+  "text": "Uncommon Jokers each give X1.5 Mult",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "Bull": {
+  "kind": "joker",
+  "text": "+2 Chips for each $1 you have",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Diet Cola": {
+  "kind": "joker",
+  "text": "Sell this card to create a free Double Tag",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Trading Card": {
+  "kind": "joker",
+  "text": "If first discard of round has only 1 card, destroy it and earn $3",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Flash Card": {
+  "kind": "joker",
+  "text": "This Joker gains +2 Mult per reroll in the shop",
+  "rarity": "Uncommon",
+  "cost": 5
+ },
+ "Popcorn": {
+  "kind": "joker",
+  "text": "+20 Mult, minus 4 Mult at the end of every round",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Spare Trousers": {
+  "kind": "joker",
+  "text": "This Joker gains +2 Mult if played hand contains a Two Pair",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Ancient Joker": {
+  "kind": "joker",
+  "text": "Played cards of the suit named on the card give X1.5 Mult when scored. The suit changes every round",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "Ramen": {
+  "kind": "joker",
+  "text": "X2 Mult, minus X0.01 Mult for every card discarded",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Walkie Talkie": {
+  "kind": "joker",
+  "text": "Each played 10 or 4 gives +10 Chips and +4 Mult when scored",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Seltzer": {
+  "kind": "joker",
+  "text": "Retrigger all cards played for the next 10 hands",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Castle": {
+  "kind": "joker",
+  "text": "Gains +3 Chips per discarded card of the suit named on the card. The suit changes every round",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Smiley Face": {
+  "kind": "joker",
+  "text": "Played face cards give +5 Mult when scored",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Campfire": {
+  "kind": "joker",
+  "text": "This Joker gains X0.25 Mult for each card sold, resets when Boss Blind is defeated",
+  "rarity": "Rare",
+  "cost": 9
+ },
+ "Golden Ticket": {
+  "kind": "joker",
+  "text": "Played Gold cards earn $4 when scored",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Mr. Bones": {
+  "kind": "joker",
+  "text": "Prevents losing if you scored at least 25% of the target, then destroys itself",
+  "rarity": "Uncommon",
+  "cost": 5
+ },
+ "Acrobat": {
+  "kind": "joker",
+  "text": "X3 Mult on final hand of round",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Sock and Buskin": {
+  "kind": "joker",
+  "text": "Retrigger all played face cards",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Swashbuckler": {
+  "kind": "joker",
+  "text": "Adds the sell value of all other owned Jokers to Mult",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Troubadour": {
+  "kind": "joker",
+  "text": "+2 hand size, -1 hand each round",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Certificate": {
+  "kind": "joker",
+  "text": "When round begins, add a random playing card with a random seal to your hand",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Smeared Joker": {
+  "kind": "joker",
+  "text": "Hearts and Diamonds count as the same suit, Spades and Clubs count as the same suit",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Throwback": {
+  "kind": "joker",
+  "text": "X0.25 Mult for each Blind skipped this run",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Hanging Chad": {
+  "kind": "joker",
+  "text": "Retrigger first played card used in scoring 2 additional times",
+  "rarity": "Common",
+  "cost": 4
+ },
+ "Rough Gem": {
+  "kind": "joker",
+  "text": "Played cards with Diamond suit earn $1 when scored",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Bloodstone": {
+  "kind": "joker",
+  "text": "1 in 2 chance for played cards with Heart suit to give X1.5 Mult when scored",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Arrowhead": {
+  "kind": "joker",
+  "text": "Played cards with Spade suit give +50 Chips when scored",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Onyx Agate": {
+  "kind": "joker",
+  "text": "Played cards with Club suit give +7 Mult when scored",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Glass Joker": {
+  "kind": "joker",
+  "text": "This Joker gains X0.75 Mult for every Glass Card that is destroyed",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Showman": {
+  "kind": "joker",
+  "text": "Joker, Tarot, Planet, and Spectral cards may appear multiple times",
+  "rarity": "Uncommon",
+  "cost": 5
+ },
+ "Flower Pot": {
+  "kind": "joker",
+  "text": "X3 Mult if the scoring cards include a Diamond, a Club, a Heart and a Spade. Needs at least 4 scoring cards",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Blueprint": {
+  "kind": "joker",
+  "text": "Copies the ability of the joker to its right. Passive jokers such as Four Fingers can't be copied",
+  "rarity": "Rare",
+  "cost": 10
+ },
+ "Wee Joker": {
+  "kind": "joker",
+  "text": "This Joker gains +8 Chips when each played 2 is scored",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "Merry Andy": {
+  "kind": "joker",
+  "text": "+3 discards each round, -1 hand size",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Oops! All 6s": {
+  "kind": "joker",
+  "text": "Doubles all listed probabilities (1 in 3 becomes 2 in 3), good and bad",
+  "rarity": "Uncommon",
+  "cost": 4
+ },
+ "The Idol": {
+  "kind": "joker",
+  "text": "Played cards of the exact rank and suit named on the card give X2 Mult when scored. The card changes every round",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Seeing Double": {
+  "kind": "joker",
+  "text": "X2 Mult if a Club and a card of any other suit both score",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Matador": {
+  "kind": "joker",
+  "text": "Earn $8 if played hand triggers the Boss Blind ability",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Hit the Road": {
+  "kind": "joker",
+  "text": "This Joker gains X0.5 Mult for every Jack discarded this round",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "The Duo": {
+  "kind": "joker",
+  "text": "X2 Mult if played hand contains a Pair",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "The Trio": {
+  "kind": "joker",
+  "text": "X3 Mult if played hand contains a Three of a Kind",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "The Family": {
+  "kind": "joker",
+  "text": "X4 Mult if played hand contains a Four of a Kind",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "The Order": {
+  "kind": "joker",
+  "text": "X3 Mult if played hand contains a Straight",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "The Tribe": {
+  "kind": "joker",
+  "text": "X2 Mult if played hand contains a Flush",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "Stuntman": {
+  "kind": "joker",
+  "text": "+250 Chips, -2 hand size",
+  "rarity": "Rare",
+  "cost": 7
+ },
+ "Invisible Joker": {
+  "kind": "joker",
+  "text": "After 2 rounds, sell this card to Duplicate a random Joker (Removes Negative from copy)",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "Brainstorm": {
+  "kind": "joker",
+  "text": "Copies the ability of the leftmost joker. Passive jokers such as Four Fingers can't be copied",
+  "rarity": "Rare",
+  "cost": 10
+ },
+ "Satellite": {
+  "kind": "joker",
+  "text": "Earn $1 at end of round per unique Planet card used this run",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Shoot the Moon": {
+  "kind": "joker",
+  "text": "Each Queen held in hand gives +13 Mult",
+  "rarity": "Common",
+  "cost": 5
+ },
+ "Driver's License": {
+  "kind": "joker",
+  "text": "X3 Mult if you have at least 16 Enhanced cards in your full deck",
+  "rarity": "Rare",
+  "cost": 7
+ },
+ "Cartomancer": {
+  "kind": "joker",
+  "text": "Create a Tarot card when Blind is selected (Must have room)",
+  "rarity": "Uncommon",
+  "cost": 6
+ },
+ "Astronomer": {
+  "kind": "joker",
+  "text": "All Planet cards and Celestial Packs in the shop are free",
+  "rarity": "Uncommon",
+  "cost": 8
+ },
+ "Burnt Joker": {
+  "kind": "joker",
+  "text": "Upgrade the level of the first discarded poker hand each round",
+  "rarity": "Rare",
+  "cost": 8
+ },
+ "Bootstraps": {
+  "kind": "joker",
+  "text": "+2 Mult for every $5 you have",
+  "rarity": "Uncommon",
+  "cost": 7
+ },
+ "Canio": {
+  "kind": "joker",
+  "text": "This Joker gains X1 Mult when a face card is destroyed",
+  "rarity": "Legendary"
+ },
+ "Triboulet": {
+  "kind": "joker",
+  "text": "Played Kings and Queens each give X2 Mult when scored",
+  "rarity": "Legendary"
+ },
+ "Yorick": {
+  "kind": "joker",
+  "text": "Gains X1 Mult for every 23 cards discarded",
+  "rarity": "Legendary"
+ },
+ "Chicot": {
+  "kind": "joker",
+  "text": "Disables effect of every Boss Blind",
+  "rarity": "Legendary"
+ },
+ "Perkeo": {
+  "kind": "joker",
+  "text": "Creates a Negative copy of 1 random consumable card in your possession at the end of the shop",
+  "rarity": "Legendary"
+ },
+ "The Fool": {
+  "kind": "tarot",
+  "text": "Creates a copy of the last Tarot or Planet card used this run, except The Fool"
+ },
+ "The Magician": {
+  "kind": "tarot",
+  "text": "Enhances 2 selected cards to Lucky Cards"
+ },
+ "The High Priestess": {
+  "kind": "tarot",
+  "text": "Creates up to 2 random Planet cards (Must have room)"
+ },
+ "The Empress": {
+  "kind": "tarot",
+  "text": "Enhances 2 selected cards to Mult Cards"
+ },
+ "The Emperor": {
+  "kind": "tarot",
+  "text": "Creates up to 2 random Tarot cards (Must have room)"
+ },
+ "The Hierophant": {
+  "kind": "tarot",
+  "text": "Enhances 2 selected cards to Bonus Cards"
+ },
+ "The Lovers": {
+  "kind": "tarot",
+  "text": "Enhances 1 selected card into a Wild Card"
+ },
+ "The Chariot": {
+  "kind": "tarot",
+  "text": "Enhances 1 selected card into a Steel Card"
+ },
+ "Justice": {
+  "kind": "tarot",
+  "text": "Enhances 1 selected card into a Glass Card"
+ },
+ "The Hermit": {
+  "kind": "tarot",
+  "text": "Doubles money (Max of $20)"
+ },
+ "The Wheel of Fortune": {
+  "kind": "tarot",
+  "text": "1 in 4 chance to add Foil, Holographic, or Polychrome edition to a random Joker"
+ },
+ "Strength": {
+  "kind": "tarot",
+  "text": "Increases rank of up to 2 selected cards by 1"
+ },
+ "The Hanged Man": {
+  "kind": "tarot",
+  "text": "Destroys up to 2 selected cards"
+ },
+ "Death": {
+  "kind": "tarot",
+  "text": "Select 2 cards: the left one becomes a copy of the right one"
+ },
+ "Temperance": {
+  "kind": "tarot",
+  "text": "Gives the total sell value of all current Jokers (Max of $50)"
+ },
+ "The Devil": {
+  "kind": "tarot",
+  "text": "Enhances 1 selected card into a Gold Card"
+ },
+ "The Tower": {
+  "kind": "tarot",
+  "text": "Enhances 1 selected card into a Stone Card"
+ },
+ "The Star": {
+  "kind": "tarot",
+  "text": "Converts up to 3 selected cards to Diamonds"
+ },
+ "The Moon": {
+  "kind": "tarot",
+  "text": "Converts up to 3 selected cards to Clubs"
+ },
+ "The Sun": {
+  "kind": "tarot",
+  "text": "Converts up to 3 selected cards to Hearts"
+ },
+ "Judgement": {
+  "kind": "tarot",
+  "text": "Creates a random Joker card (Must have room)"
+ },
+ "The World": {
+  "kind": "tarot",
+  "text": "Converts up to 3 selected cards to Spades"
+ },
+ "Pluto": {
+  "kind": "planet",
+  "text": "Increases High Card hand value by +1 Mult and +10 Chips"
+ },
+ "Mercury": {
+  "kind": "planet",
+  "text": "Increases Pair hand value by +1 Mult and +15 Chips"
+ },
+ "Uranus": {
+  "kind": "planet",
+  "text": "Increases Two Pair hand value by +1 Mult and +20 Chips"
+ },
+ "Venus": {
+  "kind": "planet",
+  "text": "Increases Three of a Kind hand value by +2 Mult and +20 Chips"
+ },
+ "Saturn": {
+  "kind": "planet",
+  "text": "Increases Straight hand value by +3 Mult and +30 Chips"
+ },
+ "Jupiter": {
+  "kind": "planet",
+  "text": "Increases Flush hand value by +2 Mult and +15 Chips"
+ },
+ "Earth": {
+  "kind": "planet",
+  "text": "Increases Full House hand value by +2 Mult and +25 Chips"
+ },
+ "Mars": {
+  "kind": "planet",
+  "text": "Increases Four of a Kind hand value by +3 Mult and +30 Chips"
+ },
+ "Neptune": {
+  "kind": "planet",
+  "text": "Increases Straight Flush hand value by +4 Mult and +40 Chips"
+ },
+ "Planet X": {
+  "kind": "planet",
+  "text": "Increases Five of a Kind hand value by +3 Mult and +35 Chips"
+ },
+ "Ceres": {
+  "kind": "planet",
+  "text": "Increases Flush House hand value by +4 Mult and +40 Chips"
+ },
+ "Eris": {
+  "kind": "planet",
+  "text": "Increases Flush Five hand value by +3 Mult and +50 Chips"
+ },
+ "Familiar": {
+  "kind": "spectral",
+  "text": "Destroy 1 random card in your hand, add 3 random Enhanced face cards to your hand"
+ },
+ "Grim": {
+  "kind": "spectral",
+  "text": "Destroy 1 random card in your hand, add 2 random Enhanced Aces to your hand"
+ },
+ "Incantation": {
+  "kind": "spectral",
+  "text": "Destroy 1 random card in your hand, add 4 random Enhanced numbered cards to your hand"
+ },
+ "Talisman": {
+  "kind": "spectral",
+  "text": "Add a Gold Seal to 1 selected card in your hand"
+ },
+ "Aura": {
+  "kind": "spectral",
+  "text": "Add Foil, Holographic, or Polychrome effect to 1 selected card in hand"
+ },
+ "Wraith": {
+  "kind": "spectral",
+  "text": "Creates a random Rare Joker, sets money to $0"
+ },
+ "Sigil": {
+  "kind": "spectral",
+  "text": "Converts all cards in hand to a single random suit"
+ },
+ "Ouija": {
+  "kind": "spectral",
+  "text": "Converts all cards in hand to a single random rank, -1 hand size"
+ },
+ "Ectoplasm": {
+  "kind": "spectral",
+  "text": "Add Negative to a random Joker, -1 hand size"
+ },
+ "Immolate": {
+  "kind": "spectral",
+  "text": "Destroys 5 random cards in hand, gain $20"
+ },
+ "Ankh": {
+  "kind": "spectral",
+  "text": "Create a copy of a random Joker, destroy all other Jokers (Removes Negative from copy)"
+ },
+ "Deja Vu": {
+  "kind": "spectral",
+  "text": "Add a Red Seal to 1 selected card in your hand"
+ },
+ "Hex": {
+  "kind": "spectral",
+  "text": "Add Polychrome to a random Joker, destroy all other Jokers"
+ },
+ "Trance": {
+  "kind": "spectral",
+  "text": "Add a Blue Seal to 1 selected card in your hand"
+ },
+ "Medium": {
+  "kind": "spectral",
+  "text": "Add a Purple Seal to 1 selected card in your hand"
+ },
+ "Cryptid": {
+  "kind": "spectral",
+  "text": "Create 2 copies of 1 selected card in your hand"
+ },
+ "The Soul": {
+  "kind": "spectral",
+  "text": "Creates a Legendary Joker (Must have room)"
+ },
+ "Black Hole": {
+  "kind": "spectral",
+  "text": "Upgrade every poker hand by 1 level"
+ },
+ "Overstock": {
+  "kind": "voucher",
+  "text": "+1 card slot available in shop"
+ },
+ "Overstock Plus": {
+  "kind": "voucher",
+  "text": "Another +1 card slot in the shop (upgrade of Overstock)"
+ },
+ "Clearance Sale": {
+  "kind": "voucher",
+  "text": "All cards and packs in shop are 25% off"
+ },
+ "Liquidation": {
+  "kind": "voucher",
+  "text": "All cards and packs in shop are 50% off (upgrade of Clearance Sale)"
+ },
+ "Hone": {
+  "kind": "voucher",
+  "text": "Foil, Holographic, and Polychrome cards appear 2X more often"
+ },
+ "Glow Up": {
+  "kind": "voucher",
+  "text": "Foil, Holographic, and Polychrome cards appear 4X more often (upgrade of Hone)"
+ },
+ "Reroll Surplus": {
+  "kind": "voucher",
+  "text": "Rerolls cost $2 less"
+ },
+ "Reroll Glut": {
+  "kind": "voucher",
+  "text": "Rerolls cost another $2 less (upgrade of Reroll Surplus)"
+ },
+ "Crystal Ball": {
+  "kind": "voucher",
+  "text": "+1 consumable slot"
+ },
+ "Omen Globe": {
+  "kind": "voucher",
+  "text": "Spectral cards may appear in any of the Arcana Packs (upgrade of Crystal Ball)"
+ },
+ "Telescope": {
+  "kind": "voucher",
+  "text": "Celestial Packs always contain the Planet card for your most played poker hand"
+ },
+ "Observatory": {
+  "kind": "voucher",
+  "text": "Planet cards in your consumable area give X1.5 Mult for their specified poker hand (upgrade of Telescope)"
+ },
+ "Grabber": {
+  "kind": "voucher",
+  "text": "Permanently gain +1 hand per round"
+ },
+ "Nacho Tong": {
+  "kind": "voucher",
+  "text": "Permanently gain an additional +1 hand per round (upgrade of Grabber)"
+ },
+ "Wasteful": {
+  "kind": "voucher",
+  "text": "Permanently gain +1 discard each round"
+ },
+ "Recyclomancy": {
+  "kind": "voucher",
+  "text": "Permanently gain an additional +1 discard each round (upgrade of Wasteful)"
+ },
+ "Tarot Merchant": {
+  "kind": "voucher",
+  "text": "Tarot cards appear 2X more frequently in the shop"
+ },
+ "Tarot Tycoon": {
+  "kind": "voucher",
+  "text": "Tarot cards appear 4X more frequently in the shop (upgrade of Tarot Merchant)"
+ },
+ "Planet Merchant": {
+  "kind": "voucher",
+  "text": "Planet cards appear 2X more frequently in the shop"
+ },
+ "Planet Tycoon": {
+  "kind": "voucher",
+  "text": "Planet cards appear 4X more frequently in the shop (upgrade of Planet Merchant)"
+ },
+ "Seed Money": {
+  "kind": "voucher",
+  "text": "Raise the cap on interest earned in each round to $10"
+ },
+ "Money Tree": {
+  "kind": "voucher",
+  "text": "Raise the cap on interest earned in each round to $20 (upgrade of Seed Money)"
+ },
+ "Blank": {
+  "kind": "voucher",
+  "text": "Does nothing, but leads to Antimatter"
+ },
+ "Antimatter": {
+  "kind": "voucher",
+  "text": "+1 Joker Slot (upgrade of Blank)"
+ },
+ "Magic Trick": {
+  "kind": "voucher",
+  "text": "Playing cards can be purchased from the shop"
+ },
+ "Illusion": {
+  "kind": "voucher",
+  "text": "Playing cards in shop may have an Enhancement, Edition, and/or a Seal (upgrade of Magic Trick)"
+ },
+ "Hieroglyph": {
+  "kind": "voucher",
+  "text": "-1 Ante, -1 hand each round"
+ },
+ "Petroglyph": {
+  "kind": "voucher",
+  "text": "-1 Ante, -1 discard each round (upgrade of Hieroglyph)"
+ },
+ "Director's Cut": {
+  "kind": "voucher",
+  "text": "Reroll Boss Blind 1 time per Ante, $10 per roll"
+ },
+ "Retcon": {
+  "kind": "voucher",
+  "text": "Reroll Boss Blind unlimited times, $10 per roll (upgrade of Director's Cut)"
+ },
+ "Paint Brush": {
+  "kind": "voucher",
+  "text": "+1 hand size"
+ },
+ "Palette": {
+  "kind": "voucher",
+  "text": "+1 hand size (upgrade of Paint Brush)"
+ },
+ "Uncommon Tag": {
+  "kind": "tag",
+  "text": "Shop has a free Uncommon Joker"
+ },
+ "Rare Tag": {
+  "kind": "tag",
+  "text": "Shop has a free Rare Joker"
+ },
+ "Negative Tag": {
+  "kind": "tag",
+  "text": "Next base edition shop Joker is free and becomes Negative"
+ },
+ "Foil Tag": {
+  "kind": "tag",
+  "text": "Next base edition shop Joker is free and becomes Foil"
+ },
+ "Holographic Tag": {
+  "kind": "tag",
+  "text": "Next base edition shop Joker is free and becomes Holographic"
+ },
+ "Polychrome Tag": {
+  "kind": "tag",
+  "text": "Next base edition shop Joker is free and becomes Polychrome"
+ },
+ "Investment Tag": {
+  "kind": "tag",
+  "text": "After defeating the Boss Blind, gain $25"
+ },
+ "Voucher Tag": {
+  "kind": "tag",
+  "text": "Adds one Voucher to the next shop"
+ },
+ "Boss Tag": {
+  "kind": "tag",
+  "text": "Rerolls the Boss Blind"
+ },
+ "Standard Tag": {
+  "kind": "tag",
+  "text": "Gives a free Mega Standard Pack"
+ },
+ "Charm Tag": {
+  "kind": "tag",
+  "text": "Gives a free Mega Arcana Pack"
+ },
+ "Meteor Tag": {
+  "kind": "tag",
+  "text": "Gives a free Mega Celestial Pack"
+ },
+ "Buffoon Tag": {
+  "kind": "tag",
+  "text": "Gives a free Mega Buffoon Pack"
+ },
+ "Handy Tag": {
+  "kind": "tag",
+  "text": "Gives $1 per played hand this run"
+ },
+ "Garbage Tag": {
+  "kind": "tag",
+  "text": "Gives $1 per unused discard this run"
+ },
+ "Ethereal Tag": {
+  "kind": "tag",
+  "text": "Gives a free Spectral Pack"
+ },
+ "Coupon Tag": {
+  "kind": "tag",
+  "text": "Initial cards and booster packs in next shop are free"
+ },
+ "Double Tag": {
+  "kind": "tag",
+  "text": "Gives a copy of the next selected tag, except Double Tag"
+ },
+ "Juggle Tag": {
+  "kind": "tag",
+  "text": "+3 hand size next round"
+ },
+ "D6 Tag": {
+  "kind": "tag",
+  "text": "Rerolls in next shop start at $0"
+ },
+ "Top-up Tag": {
+  "kind": "tag",
+  "text": "Create up to 2 Common Jokers (Must have room)"
+ },
+ "Speed Tag": {
+  "kind": "tag",
+  "text": "Gives $5 per skipped Blind this run"
+ },
+ "Orbital Tag": {
+  "kind": "tag",
+  "text": "Upgrades the poker hand named on the tag by 3 levels"
+ },
+ "Economy Tag": {
+  "kind": "tag",
+  "text": "Doubles your money (Max of $40)"
+ },
+ "Small Blind": {
+  "kind": "blind",
+  "text": "No special effects - can be skipped to receive a Tag. Score 1x base, pays $3"
+ },
+ "Big Blind": {
+  "kind": "blind",
+  "text": "No special effects - can be skipped to receive a Tag. Score 1.5x base, pays $4"
+ },
+ "The Hook": {
+  "kind": "blind",
+  "text": "Discards 2 random held cards each time a hand is played, before it scores. Score 2x base, pays $5"
+ },
+ "The Ox": {
+  "kind": "blind",
+  "text": "Playing your most played hand sets money to $0. Score 2x base, pays $5, from ante 6"
+ },
+ "The House": {
+  "kind": "blind",
+  "text": "First hand is drawn face down. Score 2x base, pays $5, from ante 2"
+ },
+ "The Wall": {
+  "kind": "blind",
+  "text": "Extra large blind. Score 4x base, pays $5, from ante 2"
+ },
+ "The Wheel": {
+  "kind": "blind",
+  "text": "1 in 7 cards get drawn face down. Score 2x base, pays $5, from ante 2"
+ },
+ "The Arm": {
+  "kind": "blind",
+  "text": "Decrease level of played poker hand. Score 2x base, pays $5, from ante 2"
+ },
+ "The Club": {
+  "kind": "blind",
+  "text": "All Club cards are debuffed. Score 2x base, pays $5"
+ },
+ "The Fish": {
+  "kind": "blind",
+  "text": "Cards drawn face down after each hand played. Score 2x base, pays $5, from ante 2"
+ },
+ "The Psychic": {
+  "kind": "blind",
+  "text": "Must play 5 cards. Score 2x base, pays $5"
+ },
+ "The Goad": {
+  "kind": "blind",
+  "text": "All Spade cards are debuffed. Score 2x base, pays $5"
+ },
+ "The Water": {
+  "kind": "blind",
+  "text": "Start with 0 discards. Score 2x base, pays $5, from ante 2"
+ },
+ "The Window": {
+  "kind": "blind",
+  "text": "All Diamond cards are debuffed. Score 2x base, pays $5"
+ },
+ "The Manacle": {
+  "kind": "blind",
+  "text": "-1 Hand Size. Score 2x base, pays $5"
+ },
+ "The Eye": {
+  "kind": "blind",
+  "text": "No repeat hand types this round. Score 2x base, pays $5, from ante 3"
+ },
+ "The Mouth": {
+  "kind": "blind",
+  "text": "Play only 1 hand type this round. Score 2x base, pays $5, from ante 2"
+ },
+ "The Plant": {
+  "kind": "blind",
+  "text": "All face cards are debuffed. Score 2x base, pays $5, from ante 4"
+ },
+ "The Serpent": {
+  "kind": "blind",
+  "text": "After Play or Discard, always draw 3 cards. Score 2x base, pays $5, from ante 5"
+ },
+ "The Pillar": {
+  "kind": "blind",
+  "text": "Cards played previously this Ante are debuffed. Score 2x base, pays $5"
+ },
+ "The Needle": {
+  "kind": "blind",
+  "text": "Play only 1 hand. Score 1x base, pays $5, from ante 2"
+ },
+ "The Head": {
+  "kind": "blind",
+  "text": "All Heart cards are debuffed. Score 2x base, pays $5"
+ },
+ "The Tooth": {
+  "kind": "blind",
+  "text": "Lose $1 per card played. Score 2x base, pays $5, from ante 3"
+ },
+ "The Flint": {
+  "kind": "blind",
+  "text": "Base Chips and Mult are halved. Score 2x base, pays $5, from ante 2"
+ },
+ "The Mark": {
+  "kind": "blind",
+  "text": "All face cards are drawn face down. Score 2x base, pays $5, from ante 2"
+ },
+ "Amber Acorn": {
+  "kind": "blind",
+  "text": "Flips and shuffles all Joker cards. Score 2x base, pays $8, from ante 8"
+ },
+ "Verdant Leaf": {
+  "kind": "blind",
+  "text": "All cards debuffed until 1 Joker sold. Score 2x base, pays $8, from ante 8"
+ },
+ "Violet Vessel": {
+  "kind": "blind",
+  "text": "Very large blind. Score 6x base, pays $8, from ante 8"
+ },
+ "Crimson Heart": {
+  "kind": "blind",
+  "text": "One random Joker disabled every hand. Score 2x base, pays $8, from ante 8"
+ },
+ "Cerulean Bell": {
+  "kind": "blind",
+  "text": "Forces 1 card to always be selected. Score 2x base, pays $8, from ante 8"
+ },
+ "Red Deck": {
+  "kind": "deck",
+  "text": "+1 discard every round"
+ },
+ "Blue Deck": {
+  "kind": "deck",
+  "text": "+1 hand every round"
+ },
+ "Yellow Deck": {
+  "kind": "deck",
+  "text": "Start with extra $10"
+ },
+ "Green Deck": {
+  "kind": "deck",
+  "text": "At the end of each round earn $2 per remaining hand and $1 per remaining discard, but no interest"
+ },
+ "Black Deck": {
+  "kind": "deck",
+  "text": "+1 joker slot, -1 hand every round"
+ },
+ "Magic Deck": {
+  "kind": "deck",
+  "text": "Start run with the Crystal Ball voucher and 2 copies of The Fool"
+ },
+ "Nebula Deck": {
+  "kind": "deck",
+  "text": "Start with the Telescope voucher, -1 consumable slot"
+ },
+ "Ghost Deck": {
+  "kind": "deck",
+  "text": "Spectral cards may appear in the shop, start with a Hex card"
+ },
+ "Abandoned Deck": {
+  "kind": "deck",
+  "text": "Start run with no Face Cards in your deck"
+ },
+ "Checkered Deck": {
+  "kind": "deck",
+  "text": "Start run with 26 Spades and 26 Hearts in deck"
+ },
+ "Zodiac Deck": {
+  "kind": "deck",
+  "text": "Start run with Tarot Merchant, Planet Merchant, and Overstock"
+ },
+ "Painted Deck": {
+  "kind": "deck",
+  "text": "+2 hand size, -1 Joker slot"
+ },
+ "Anaglyph Deck": {
+  "kind": "deck",
+  "text": "After defeating each Boss Blind, gain a Double Tag"
+ },
+ "Plasma Deck": {
+  "kind": "deck",
+  "text": "Chips and Mult are averaged before they multiply, and blinds need X2 the score"
+ },
+ "Erratic Deck": {
+  "kind": "deck",
+  "text": "All Ranks and Suits in deck are randomized"
+ },
+ "White Stake": {
+  "kind": "stake",
+  "text": "Base difficulty. Keeps the rules of every stake below it"
+ },
+ "Red Stake": {
+  "kind": "stake",
+  "text": "Small Blind gives no reward money. Keeps the rules of every stake below it"
+ },
+ "Green Stake": {
+  "kind": "stake",
+  "text": "Required score scales faster for each Ante. Keeps the rules of every stake below it"
+ },
+ "Black Stake": {
+  "kind": "stake",
+  "text": "Shop can have Eternal Jokers (Can't be sold or destroyed). Keeps the rules of every stake below it"
+ },
+ "Blue Stake": {
+  "kind": "stake",
+  "text": "-1 Discard. Keeps the rules of every stake below it"
+ },
+ "Purple Stake": {
+  "kind": "stake",
+  "text": "Required score scales faster for each Ante. Keeps the rules of every stake below it"
+ },
+ "Orange Stake": {
+  "kind": "stake",
+  "text": "Shop can have Perishable Jokers (Debuffed after 5 Rounds). Keeps the rules of every stake below it"
+ },
+ "Gold Stake": {
+  "kind": "stake",
+  "text": "Shop can have Rental Jokers (Costs $3 per round). Keeps the rules of every stake below it"
+ },
+ "Bonus Card": {
+  "kind": "enhancement",
+  "text": "+30 chips when scored, on top of its rank"
+ },
+ "Mult Card": {
+  "kind": "enhancement",
+  "text": "+4 Mult when scored"
+ },
+ "Wild Card": {
+  "kind": "enhancement",
+  "text": "Counts as every suit"
+ },
+ "Glass Card": {
+  "kind": "enhancement",
+  "text": "X2 Mult when scored, then a 1 in 4 chance to be destroyed"
+ },
+ "Steel Card": {
+  "kind": "enhancement",
+  "text": "X1.5 Mult while it stays in hand"
+ },
+ "Stone Card": {
+  "kind": "enhancement",
+  "text": "+50 chips, has no rank or suit, and always scores"
+ },
+ "Gold Card": {
+  "kind": "enhancement",
+  "text": "$3 if it is in hand at the end of the round"
+ },
+ "Lucky Card": {
+  "kind": "enhancement",
+  "text": "1 in 5 chance for +20 Mult and 1 in 15 chance to win $20 when scored"
+ },
+ "Gold Seal": {
+  "kind": "seal",
+  "text": "Earn $3 when this card is played and scores"
+ },
+ "Red Seal": {
+  "kind": "seal",
+  "text": "Retriggers this card once, whether it scores or acts from the hand"
+ },
+ "Blue Seal": {
+  "kind": "seal",
+  "text": "Creates the Planet card for the round's final poker hand if held in hand at the end of the round (must have room)"
+ },
+ "Purple Seal": {
+  "kind": "seal",
+  "text": "Creates a Tarot card when discarded (must have room)"
+ },
+ "Foil": {
+  "kind": "edition",
+  "text": "+50 chips"
+ },
+ "Holographic": {
+  "kind": "edition",
+  "text": "+10 Mult"
+ },
+ "Polychrome": {
+  "kind": "edition",
+  "text": "X1.5 Mult"
+ },
+ "Negative": {
+  "kind": "edition",
+  "text": "+1 joker slot on a joker, +1 consumable slot on a consumable"
+ },
+ "Eternal": {
+  "kind": "sticker",
+  "text": "This joker can't be sold or destroyed. Never on Cavendish, Diet Cola, Gros Michel, Ice Cream, Invisible Joker, Luchador, Mr. Bones, Popcorn, Ramen, Seltzer, Turtle Bean"
+ },
+ "Perishable": {
+  "kind": "sticker",
+  "text": "This joker is debuffed for good after 5 rounds. Never on Castle, Ceremonial Dagger, Constellation, Flash Card, Glass Joker, Green Joker, Hologram, Lucky Cat, Madness, Obelisk, Red Card, Ride the Bus, Rocket, Runner, Spare Trousers, Square Joker, Vampire, Wee Joker"
+ },
+ "Rental": {
+  "kind": "sticker",
+  "text": "This joker costs $1 to buy, then $3 at the end of every round"
+ },
+ "Arcana Pack": {
+  "kind": "booster pack",
+  "text": "Choose 1 of 3 Tarot cards to use at once",
+  "cost": 4
+ },
+ "Jumbo Arcana Pack": {
+  "kind": "booster pack",
+  "text": "Choose 1 of 5 Tarot cards to use at once",
+  "cost": 6
+ },
+ "Mega Arcana Pack": {
+  "kind": "booster pack",
+  "text": "Choose 2 of 5 Tarot cards to use at once",
+  "cost": 8
+ },
+ "Celestial Pack": {
+  "kind": "booster pack",
+  "text": "Choose 1 of 3 Planet cards to use at once",
+  "cost": 4
+ },
+ "Jumbo Celestial Pack": {
+  "kind": "booster pack",
+  "text": "Choose 1 of 5 Planet cards to use at once",
+  "cost": 6
+ },
+ "Mega Celestial Pack": {
+  "kind": "booster pack",
+  "text": "Choose 2 of 5 Planet cards to use at once",
+  "cost": 8
+ },
+ "Spectral Pack": {
+  "kind": "booster pack",
+  "text": "Choose 1 of 2 Spectral cards to use at once",
+  "cost": 4
+ },
+ "Jumbo Spectral Pack": {
+  "kind": "booster pack",
+  "text": "Choose 1 of 4 Spectral cards to use at once",
+  "cost": 6
+ },
+ "Mega Spectral Pack": {
+  "kind": "booster pack",
+  "text": "Choose 2 of 4 Spectral cards to use at once",
+  "cost": 8
+ },
+ "Standard Pack": {
+  "kind": "booster pack",
+  "text": "Choose 1 of 3 playing cards to add to the deck",
+  "cost": 4
+ },
+ "Jumbo Standard Pack": {
+  "kind": "booster pack",
+  "text": "Choose 1 of 5 playing cards to add to the deck",
+  "cost": 6
+ },
+ "Mega Standard Pack": {
+  "kind": "booster pack",
+  "text": "Choose 2 of 5 playing cards to add to the deck",
+  "cost": 8
+ },
+ "Buffoon Pack": {
+  "kind": "booster pack",
+  "text": "Choose 1 of 2 jokers to keep (must have room)",
+  "cost": 4
+ },
+ "Jumbo Buffoon Pack": {
+  "kind": "booster pack",
+  "text": "Choose 1 of 4 jokers to keep (must have room)",
+  "cost": 6
+ },
+ "Mega Buffoon Pack": {
+  "kind": "booster pack",
+  "text": "Choose 2 of 4 jokers to keep (must have room)",
+  "cost": 8
+ }
+}

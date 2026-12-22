@@ -1,9 +1,9 @@
 """
-Download a picture of every joker from the community wiki, for app/cv/joker_art.py to match against.
+Download a picture of every joker and voucher from the community wiki, for app/cv/joker_art.py to match against.
 
     python scripts/build_joker_art.py
 
-Writes data/joker_art.npz (about 2 MB, not committed: the art belongs to the game's makers).
+Writes data/joker_art.npz (about 3 MB, not committed: the art belongs to the game's makers).
 """
 import sys
 import time
@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from app.cv.joker_art import ART_PATH, ART_W
 from app.cv.joker_names import ALL_JOKER_NAMES
+from app.game.rules import RULES
 from app.rag.ingest import HEADERS
 
 API = "https://balatrowiki.org/api.php"
@@ -63,7 +64,7 @@ def fetch(url: str) -> np.ndarray:
 
 
 def main() -> None:
-    names = sorted(ALL_JOKER_NAMES)
+    names = sorted(ALL_JOKER_NAMES) + [name for name, rule in RULES.items() if rule["kind"] == "voucher"]
     urls = image_urls(names)
     missing = [name for name in names if name not in urls]
     if missing:
@@ -74,7 +75,7 @@ def main() -> None:
         time.sleep(0.05)
     ART_PATH.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(ART_PATH, **dict(zip(found, art)))
-    print(f"Saved {len(found)} jokers to {ART_PATH}")
+    print(f"Saved {len(found)} pictures to {ART_PATH}")
 
 
 if __name__ == "__main__":

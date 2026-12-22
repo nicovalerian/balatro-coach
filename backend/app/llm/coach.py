@@ -18,7 +18,6 @@ from __future__ import annotations
 import base64
 import json
 import logging
-import re
 from concurrent.futures import ThreadPoolExecutor
 from typing import AsyncIterator
 
@@ -26,16 +25,14 @@ from openai import APIError, AuthenticationError, OpenAI
 from PIL import Image
 
 from ..config import settings
-from ..cv.joker_names import ALL_JOKER_NAMES
 from ..cv.vision_read import read_screenshot
+from ..game.details import board_for
+from ..game.rules import rules_for
+from ..game.typed_cards import typed_cards
 from ..llm.reasoning import reasoning_options
 from ..rag.retriever import RAGRetriever
-from .hand_eval import (
-    build_hand_eval_note_from_text,
-    build_hand_eval_summary_from_text,
-    parse_cards_from_text,
-    parse_levels_from_text,
-)
+from .hand_eval import parse_levels_from_text
+from .play_solver import solve
 
 logger = logging.getLogger(__name__)
 
@@ -55,8 +52,9 @@ Your role:
 - Never invent game state details that were not provided
 - Never assume a specific boss blind name unless explicitly shown in game_state or user text
 - Never suggest skipping a Boss Blind (Boss Blinds must be played)
-- A joker's sell value, or how far a scaling joker has grown, is usually not shown: say so and give \
-the score without it, never a made-up number
+- What a card does comes from the rules listed under game knowledge, never from memory
+- When a joker's current value isn't given, say so, give the score without it, never a made-up number, \
+and tell the player they can type it (such as "Yorick is at X3") for the exact score
 - When a hand already beats what is left of the target, play it now. A bigger win earns nothing \
 extra, while each unused hand pays $1. Never burn hands to set up a larger score
 - When you name the cards to play, list them in the best scoring order
@@ -83,7 +81,8 @@ and so on, unless the joker Splash is owned. Stone cards always score
 - Skip blind rewards vs beating the blind tradeoffs
 
 In game state JSON, hand lists the held cards left to right with any enhancement, edition and \
-seal in brackets, and jokers are left to right. shop lists what is for sale or in an opened pack.
+seal in brackets, and jokers are left to right with any edition, sticker and shown value. A debuffed \
+card or joker does nothing. shop lists what is for sale or in an opened pack.
 
 When a game state JSON is provided, use it as the ground truth. When a retrieved context \
 chunk is relevant, integrate it naturally without citing chunk numbers.
@@ -114,9 +113,9 @@ RULES_GUARDRAILS_NOTE = (
     "- Pair: 10×2, +15c/+1m (Mercury)\n"
     "- Two Pair: 20×2, +20c/+1m (Uranus)\n"
     "- Three of a Kind: 30×3, +20c/+2m (Venus)\n"
-    "- Straight: 30×4, +30c/+3m (Earth)\n"
+    "- Straight: 30×4, +30c/+3m (Saturn)\n"
     "- Flush: 35×4, +15c/+2m (Jupiter)\n"
-    "- Full House: 40×4, +25c/+2m (Saturn)\n"
+    "- Full House: 40×4, +25c/+2m (Earth)\n"
     "- Four of a Kind: 60×7, +30c/+3m (Mars)\n"
     "- Straight Flush: 100×8, +40c/+4m (Neptune)\n"
     "- Royal Flush: 100×8, +40c/+4m (Neptune)\n"
@@ -173,7 +172,7 @@ def build_rag_query(
     if context_parts:
         query_parts.append("; ".join(context_parts) + ".")
 
-    if parse_cards_from_text(user_message):
+    if typed_cards(user_message):
         query_parts.append("Poker hand base chips mult scoring table.")
 
     message_lower = user_message.lower()
@@ -231,21 +230,21 @@ class BalatroCoach:
         rag_query = self._build_rag_query(user_message, game_state, additional_game_states)
         context_chunks = self._retriever.retrieve(rag_query, top_k=settings.retrieval_top_k)
         rag_context = _format_context(context_chunks)
-        rules = self._retriever.joker_rules(_joker_names(user_message, game_state))
-        if rules:
-            listed = "\n".join(f"- {rule['name']}: {rule['text']}" for rule in rules)
-            rag_context = f"What each named joker does:\n{listed}\n\n{rag_context}"
-        level_overrides = {
-            hs["name"]: hs["level"]
-            for hs in (hand_settings or [])
-            if hs.get("level", 1) > 1
-        }
+        if rules := rules_for(user_message, [game_state, *additional_game_states]):
+            rag_context = f"{rules}\n\n{rag_context}"
+        level_overrides = dict((game_state or {}).get("hand_levels") or {})
+        level_overrides.update({hs["name"]: hs["level"] for hs in (hand_settings or []) if hs.get("level", 1) > 1})
         # What the player just typed is newer than the levels panel.
         level_overrides.update(parse_levels_from_text(user_message))
-        hand_eval_note = build_hand_eval_note_from_text(
-            user_message, level_overrides=level_overrides, game_state=game_state
+        # A fresh screenshot is newer than anything typed before it.
+        earlier = "" if image_bytes_list else "\n".join(
+            str(turn.get("content") or "")[:2000] for turn in (history or [])[-8:] if turn.get("role") == "user"
         )
-        hand_eval_summary = build_hand_eval_summary_from_text(user_message, level_overrides=level_overrides)
+        board, asked = board_for(user_message, game_state, earlier)
+        times_played = {hs["name"]: hs.get("times_played", 0) for hs in (hand_settings or [])}
+        answer = solve(board, level_overrides, times_played if any(times_played.values()) else None, only=asked)
+        hand_eval_note = answer.note() if answer else ""
+        hand_eval_summary = answer.summary() if answer and len(typed_cards(user_message)) > 1 else ""
 
         if hand_eval_summary:
             yield f"{hand_eval_summary}\n\n"
@@ -261,7 +260,6 @@ class BalatroCoach:
             allow_image=False,
             cv_failure_reason=cv_failure_reason,
             hand_settings=hand_settings,
-            level_overrides=level_overrides,
             low_confidence=low_confidence,
         )
 
@@ -289,8 +287,7 @@ class BalatroCoach:
                     allow_image=True,
                     cv_failure_reason=cv_failure_reason,
                     hand_settings=hand_settings,
-                    level_overrides=level_overrides,
-                    low_confidence=low_confidence,
+                            low_confidence=low_confidence,
                 )
                 active_messages = [*messages, {"role": "user", "content": content_with_image}]
 
@@ -418,7 +415,6 @@ class BalatroCoach:
         allow_image: bool,
         cv_failure_reason: str | None,
         hand_settings: list[dict] | None,
-        level_overrides: dict[str, int] | None = None,
         low_confidence: bool = False,
     ) -> list[dict]:
         user_content: list[dict] = []
@@ -476,9 +472,6 @@ class BalatroCoach:
                     ),
                 }
             )
-        summary = build_hand_eval_summary_from_text(user_message, level_overrides=level_overrides)
-        if summary:
-            user_content.append({"type": "text", "text": summary})
         user_content.append({"type": "text", "text": user_message})
         return user_content
 
@@ -533,31 +526,24 @@ class BalatroCoach:
         return "\n\n**Rule correction:**\n" + "\n".join(issues)
 
 
-def _joker_names(message: str, game_state: dict | None) -> list[str]:
-    """Jokers on the board, then any others the player named (capitalised as in the game)."""
-    names = [str(joker.get("name") or "") for joker in (game_state or {}).get("jokers") or []]
-    typed = [
-        name
-        for name in sorted(ALL_JOKER_NAMES, key=len, reverse=True)
-        if name != "Joker" and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", message)
-    ]
-    return [name for name in dict.fromkeys(names + typed) if name in ALL_JOKER_NAMES][:12]
-
-
 def _compact_state(state: dict) -> str:
     """The run as short JSON: empty fields and the reader's own notes only cost tokens."""
 
     def card(c: dict) -> str:
         extras = [c.get("enhancement"), c.get("edition") if c.get("edition") != "base" else None]
         extras.append(f"{c['seal']} seal" if c.get("seal") else None)
+        extras.append("debuffed" if c.get("debuffed") else None)
         name = f"{c.get('rank') or '?'} of {c.get('suit') or '?'}"
         return name + (f" ({', '.join(e for e in extras if e)})" if any(extras) else "")
 
     def joker(j: dict) -> str:
-        edition = j.get("edition")
-        return str(j.get("name")) + (f" ({edition})" if edition and edition != "base" else "")
+        notes = [j["edition"]] if j.get("edition") not in (None, "base") else []
+        notes += j.get("stickers") or []
+        notes += ["debuffed"] if j.get("debuffed") else []
+        notes += [f"shows {j['value']:g}"] if isinstance(j.get("value"), (int, float)) else []
+        return str(j.get("name")) + (f" ({', '.join(notes)})" if notes else "")
 
-    skip = {"confidence", "low_confidence", "sidebar", "screen_type"}
+    skip = {"confidence", "low_confidence", "sidebar", "screen_type", "reminders", "synergy_targets", "hand_settings"}
     short = {k: v for k, v in state.items() if k not in skip and v not in (None, {}, [])}
     if "hand" in short:
         short["hand"] = [card(c) for c in short["hand"]]

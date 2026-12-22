@@ -226,13 +226,9 @@ def _parse_game_state(raw: str | None) -> dict | None:
 
 
 def _build_hand_settings() -> list[dict[str, int | str]]:
-    from .llm.hand_eval import HAND_BASE, HAND_PRIORITY, compute_hand_stats
+    from .llm.hand_eval import HAND_BASE, compute_hand_stats
 
-    ordered_names = sorted(
-        [name for name in HAND_BASE.keys() if name != "Royal Flush"],
-        key=lambda name: HAND_PRIORITY[name],
-        reverse=True,
-    )
+    ordered_names = [name for name in reversed(HAND_BASE) if name != "Royal Flush"]
     return [
         {
             "name": name,
