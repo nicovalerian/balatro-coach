@@ -83,3 +83,12 @@ def test_reading_becomes_the_state():
 
 def test_all_150_jokers_are_known():
     assert len(ALL_JOKER_NAMES) == 150 and {"Golden Joker", "Canio", "To Do List"} <= ALL_JOKER_NAMES
+
+
+def test_rate_limit_stops_a_visitor_after_the_limit(monkeypatch):
+    from app import main
+
+    monkeypatch.setattr(main, "_hits", {})
+    assert [main._rate_limit_wait("a") for _ in range(main.RATE_LIMIT)] == [0] * main.RATE_LIMIT
+    assert 0 < main._rate_limit_wait("a") <= main.RATE_WINDOW + 1
+    assert main._rate_limit_wait("b") == 0

@@ -1,6 +1,33 @@
 const API_BASE = import.meta.env.VITE_API_URL || "";
 const IDLE_TIMEOUT_MS = 90_000;
 
+// Hosts cap the size of a request (4.5 MB on Vercel), and three 4K screenshots pass that easily.
+const MAX_IMAGE_BYTES = 1_300_000;
+const MAX_IMAGE_SIDE = 2560;
+
+/** A smaller JPEG of a big screenshot. Small ones, and any the browser can't read, go as they are. */
+async function shrinkImage(file) {
+  if (file.size <= MAX_IMAGE_BYTES) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    for (const quality of [0.92, 0.8, 0.6]) {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+      if (blob && blob.size <= MAX_IMAGE_BYTES) {
+        return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+      }
+    }
+  } catch {
+    // Fall through to the original.
+  }
+  return file;
+}
+
 /** An error that carries the HTTP status and Retry-After seconds, when there were any. */
 export class ChatError extends Error {
   constructor(kind, { status, retryAfter } = {}) {
@@ -35,12 +62,6 @@ export function sendChatMessage(
   const body = new FormData();
   body.append("message", message);
 
-  if (Array.isArray(imageFiles)) {
-    imageFiles.forEach((file) => {
-      body.append("files", file);
-    });
-  }
-
   if (Array.isArray(history) && history.length > 0) {
     body.append("history", JSON.stringify(history));
   }
@@ -55,11 +76,11 @@ export function sendChatMessage(
     body.append("game_state", JSON.stringify(run));
   }
 
-  fetch(`${API_BASE}/api/chat`, {
-    method: "POST",
-    body,
-    signal: ctrl.signal,
-  })
+  Promise.all((Array.isArray(imageFiles) ? imageFiles : []).map(shrinkImage))
+    .then((images) => {
+      images.forEach((file) => body.append("files", file));
+      return fetch(`${API_BASE}/api/chat`, { method: "POST", body, signal: ctrl.signal });
+    })
     .then(async (res) => {
       if (!res.ok) {
         const retryAfter = parseInt(res.headers.get("Retry-After") ?? "", 10);

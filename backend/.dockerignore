@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+tests/
+data/chroma/
+data/*.jsonl
+data/joker_art.npz
+models/*.onnx

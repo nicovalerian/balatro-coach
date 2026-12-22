@@ -12,10 +12,11 @@ import asyncio
 import io
 import json
 import logging
+import time
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from openai import APIError, AuthenticationError, RateLimitError
@@ -35,6 +36,26 @@ _retriever = None
 _coach = None
 MAX_CHAT_IMAGES = 3
 MAX_GAME_STATE_CHARS = 20_000
+
+# Every question costs money, so each visitor gets a limited number. It is counted in memory per
+# instance: a speed bump, not a hard cap. The spending limit on the API key is the hard cap.
+RATE_LIMIT = 20
+RATE_WINDOW = 600  # seconds
+_hits: dict[str, list[float]] = {}
+
+
+def _rate_limit_wait(ip: str) -> int:
+    """Seconds until this visitor may ask again, or 0."""
+    now = time.monotonic()
+    recent = [t for t in _hits.get(ip, []) if now - t < RATE_WINDOW]
+    if len(recent) >= RATE_LIMIT:
+        _hits[ip] = recent
+        return int(recent[0] + RATE_WINDOW - now) + 1
+    _hits[ip] = [*recent, now]
+    if len(_hits) > 5000:
+        for key in [k for k, v in _hits.items() if now - v[-1] >= RATE_WINDOW]:
+            del _hits[key]
+    return 0
 
 
 def _parse_history(raw_history: str | None) -> list[dict[str, str]]:
@@ -434,6 +455,7 @@ async def analyze_screenshot(file: UploadFile = File(...)):
 
 @app.post("/api/chat")
 async def chat(
+    request: Request,
     message: str = Form(...),
     history: str | None = Form(default=None),
     files: list[UploadFile] | None = File(default=None),
@@ -445,6 +467,11 @@ async def chat(
     Accepts optional screenshot upload alongside the text message. Without one, game_state is
     the run from an earlier screenshot, so follow-up questions keep it.
     """
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    wait = _rate_limit_wait(forwarded or (request.client.host if request.client else "unknown"))
+    if wait:
+        raise HTTPException(429, "Too many questions.", headers={"Retry-After": str(wait)})
+
     image_bytes_list: list[bytes] = []
     chat_history = _parse_history(history)
     parsed_hand_settings = _parse_hand_settings(hand_settings)
