@@ -54,6 +54,7 @@
     --gold-ink: var(--accent-ink);
     --sky: var(--chips-text);
     --felt-glow: var(--green);
+
     --suit-heart: 255 118 104;
     --suit-diamond: 246 141 32;
     --suit-club: 120 160 255;
@@ -774,72 +775,32 @@
   }
 
   /* ─── Cards ────────────────────────────────────────────────────────── */
-  .play-card {
-    position: relative;
+  /* One cell of a sprite sheet. Widths are multiples of 34px so every art pixel is square. */
+  .card-art {
     display: block;
-    aspect-ratio: 5 / 7;
-    width: 100%;
-    border-radius: 8px;
-    background: rgb(var(--ivory));
-    box-shadow:
-      inset 0 0 0 2px rgb(255 255 255),
-      0 5px 0 rgb(0 0 0 / 0.45);
-    color: rgb(var(--card-ink));
+    flex-shrink: 0;
+    aspect-ratio: 34 / 50;
+    background-position: calc(var(--col) / (var(--cols) - 1) * 100%) calc(var(--row) / (var(--rows) - 1) * 100%);
+    background-size: calc(var(--cols) * 100%) calc(var(--rows) * 100%);
+    image-rendering: pixelated;
+    box-shadow: 0 5px 0 rgb(0 0 0 / 0.45);
   }
 
-  .suit-heart { color: rgb(208 44 44); }
-  .suit-diamond { color: rgb(200 92 0); }
-  .suit-club { color: rgb(0 92 150); }
-  .suit-spade { color: rgb(52 48 84); }
-
-  .play-card-rank {
-    position: absolute;
-    left: 9%;
-    top: 6%;
-    font-family: var(--font-pixel);
-    font-size: 33px;
-    line-height: 0.8;
-    -webkit-font-smoothing: none;
-  }
-
-  .play-card-pip {
-    position: absolute;
-    left: 11%;
-    top: 32%;
-    width: 16%;
-  }
-
-  .play-card-center {
-    position: absolute;
-    bottom: 12%;
-    right: 14%;
-    width: 48%;
+  .play-card {
+    --cols: 13;
+    --rows: 4;
+    width: 136px;
+    background-image: url("./assets/cards/deck.webp");
   }
 
   .joker-card {
-    display: flex;
-    aspect-ratio: 5 / 7;
-    width: 92px;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    background: rgb(var(--paper-2));
-    box-shadow:
-      inset 0 0 0 3px rgb(var(--ivory)),
-      0 5px 0 rgb(0 0 0 / 0.45);
+    width: 102px;
+    background-image: url("./assets/cards/jokers.webp");
   }
 
   .joker-card.is-small {
-    width: 60px;
-    border-radius: 6px;
-    box-shadow:
-      inset 0 0 0 2px rgb(var(--ivory)),
-      0 3px 0 rgb(0 0 0 / 0.45);
-  }
-
-  .joker-card-mask {
-    width: 72%;
+    width: 68px;
+    box-shadow: 0 3px 0 rgb(0 0 0 / 0.45);
   }
 
   /* ─── Landing ──────────────────────────────────────────────────────── */
@@ -1075,23 +1036,19 @@
   .puzzle-hand {
     display: flex;
     margin-top: 2.75rem;
-    padding-left: 0;
+    padding-right: 38px;
   }
 
   /* A held hand: a shallow arc, each card over the last. */
   .hand-slot {
     --from-middle: calc(var(--i) - 3.5);
     position: relative;
-    width: 116px;
-    flex: 0 1 116px;
+    height: 200px;
+    max-width: 98px;
     min-width: 0;
-    border-radius: 8px;
+    flex: 1 1 0;
     transform: translateY(calc(var(--from-middle) * var(--from-middle) * 1.3px)) rotate(calc(var(--from-middle) * 1.4deg));
     transition: transform 160ms var(--ease-out);
-  }
-
-  .hand-slot + .hand-slot {
-    margin-left: -14px;
   }
 
   .hand-slot:hover:not([aria-disabled]) .play-card {
@@ -1113,7 +1070,12 @@
 
   .hand-slot:focus-visible {
     z-index: 2;
-    outline-offset: 4px;
+    outline: none;
+  }
+
+  .hand-slot:focus-visible .play-card {
+    outline: 3px solid rgb(var(--ink));
+    outline-offset: 3px;
   }
 
   .score-pop {
@@ -1170,8 +1132,13 @@
       gap: 0.5rem;
     }
 
-    .puzzle-joker .joker-card {
-      width: 60px;
+    .puzzle-joker .joker-card,
+    .hand-slot .play-card {
+      width: 68px;
+    }
+
+    .hand-slot {
+      height: 100px;
     }
 
     .puzzle-score {
@@ -1187,7 +1154,7 @@
     }
 
     .puzzle-foot {
-      margin-top: 1.75rem;
+      margin-top: 1.125rem;
     }
 
     .nudge {
@@ -1207,12 +1174,9 @@
       margin-left: 0;
     }
 
-    .hand-slot + .hand-slot {
-      margin-left: -10px;
-    }
-
-    .play-card-rank {
-      font-size: 22px;
+    .puzzle-hand {
+      margin-top: 2rem;
+      padding-right: 28px;
     }
   }
 

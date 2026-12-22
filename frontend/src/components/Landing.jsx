@@ -94,7 +94,15 @@ export default function Landing({ onPick, onAddScreenshots, onMood }) {
           It works from pictures, so it can misread a number. The run strip shows what it read and how
           sure it was, and you can correct hand levels yourself. It never touches your game. This is a
           fan project, not made or approved by the people behind Balatro. Pixel type: m6x11plus by
-          Daniel Linssen.
+          Daniel Linssen. Joker pictures:{" "}
+          <a className="underline underline-offset-2 hover:text-ink" href="https://game-icons.net" target="_blank" rel="noreferrer">
+            game-icons.net
+          </a>{" "}
+          by Lorc, Delapouite and contributors, redrawn as pixels (
+          <a className="underline underline-offset-2 hover:text-ink" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
+            CC BY 3.0
+          </a>
+          ). Playing cards: Pixel Poker on OpenGameArt, public domain.
         </p>
       </section>
     </div>

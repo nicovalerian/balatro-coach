@@ -1,7 +1,6 @@
 # Balatro Coach UI theme
 
-A fan tool that feels at home next to the game and uses none of its art. Everything is drawn in
-code. Tokens are at the top of `frontend/src/index.css`.
+A fan tool that feels at home next to the game and uses none of its art. Tokens are at the top of `frontend/src/index.css`.
 
 - **The first screen is a hand you can play.** Eight cards, three jokers, one hand left, 600 to
   beat. The best flush falls short at 584; the pair of kings wins with 720, but only with Jolly
@@ -10,9 +9,10 @@ code. Tokens are at the top of `frontend/src/index.css`.
 - **Backdrop:** marbled paint in hard pixels (`Swirl.jsx`, WebGL at a fifth of the screen size,
   about 20 frames a second). It turns gold on a win and red on a loss, holds still under reduced
   motion, and falls back to a CSS gradient.
-- **Cards:** ivory, with pixel suits drawn from character grids (`Cards.jsx`). Every joker name
-  gets its own mask, built by hashing the name, so any joker the reader finds has a face without
-  using game art.
+- **Cards:** two sprite sheets of 34 by 50 pixel cards in `src/assets/cards/`, about 22 KB
+  together, from openly licensed art (`CREDITS.md` there has the sources; keep the credit on the
+  landing page). All 150 jokers have their own picture, looked up by name in `src/lib/jokers.js`; an
+  unknown name gets a plain jester. Show cards at multiples of 34px wide so the pixels stay square.
 - **Few boxes.** The puzzle, the run strip and the headings sit on the paint. Only text you read at
   length gets a dark plate. You speak on an ivory card.
 - **The verdict comes first.** A reply that opens with a short bold sentence shows it as a headline.
