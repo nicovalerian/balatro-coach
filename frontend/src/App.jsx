@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, useReducedMotion } from "motion/react";
 import {
   ChevronDown,
   ImagePlus,
   MessageSquareText,
-  PanelLeftClose,
-  PanelLeftOpen,
   RotateCcw,
   Send,
   Square,
@@ -14,6 +12,9 @@ import {
 import { useChat } from "./hooks/useChat";
 import ChatMessage from "./components/ChatMessage";
 import GameStateCard from "./components/GameStateCard";
+import Landing, { STARTERS } from "./components/Landing";
+import RunStrip from "./components/RunStrip";
+import Swirl from "./components/Swirl";
 import ComposerAttachments, { MAX_FILES, addImageFiles, useClipboardImages } from "./components/ImageUploader";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,53 +31,13 @@ import {
   SheetContent,
   SheetDescription,
   SheetTitle,
-  SheetTrigger,
 } from "@/components/ui/sheet";
 import { SPRING, arrive } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 
-const STARTERS = [
-  { title: "Best play this hand", detail: "Which cards to play or discard to clear the blind.", prompt: "What's the best play with this hand?" },
-  { title: "Joker order", detail: "Where each joker should sit for the highest score.", prompt: "How do I arrange my jokers here?" },
-  { title: "Shop decision", detail: "What to buy, sell or reroll, and what it does to interest.", prompt: "What's the best buy in this shop?" },
-  { title: "Can I survive?", detail: "Whether this build beats the next blind or boss.", prompt: "Can this line survive the next blind?" },
-];
-
 // Shown under the composer once a conversation is going; the starter cards cover the empty screen.
 const QUICK_PROMPTS = [...STARTERS.map((starter) => starter.prompt), "What's the highest score I can get here?"];
-
-/** First screen: what the coach needs, and four ways to start. */
-function EmptyState({ onPick, onAddScreenshots }) {
-  return (
-    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-8 py-4 sm:py-10">
-      <div>
-        <h2 className="pixel-font text-[33px] leading-none text-ink sm:text-[44px]">Show me your run</h2>
-        <p className="mt-3 max-w-[60ch] text-[16px] leading-[1.55] text-ink-muted">
-          Add up to 3 screenshots of your hand, the blind or the shop. I read the ante, money,
-          hands, discards and jokers from them, then answer with the math behind the advice.
-        </p>
-        <Button variant="primary" className="mt-5" onClick={onAddScreenshots}>
-          <ImagePlus />
-          Add screenshots
-        </Button>
-      </div>
-      <div>
-        <p className="pixel-font mb-3 text-[22px] text-ink-subtle">Or start with a question</p>
-        <ul className="starter-grid">
-          {STARTERS.map((starter) => (
-            <li key={starter.title}>
-              <button type="button" className="starter-card" onClick={() => onPick(starter.prompt)}>
-                <span className="pixel-font block text-[22px] leading-none text-money">{starter.title}</span>
-                <span className="mt-2 block text-[14px] leading-5 text-ink-muted">{starter.detail}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
 
 const EMPTY_GAME_STATE = {
   screen_type: "waiting",
@@ -97,8 +58,7 @@ const EMPTY_GAME_STATE = {
   },
 };
 
-const SIDEBAR_WIDTH = 320;
-const SIDEBAR_GAP = 20;
+const NOTES_WIDTH = 320;
 
 function SidebarPanel({ gameState, handSettings, updateHandSetting, mobile = false }) {
   const state = gameState ?? EMPTY_GAME_STATE;
@@ -107,27 +67,18 @@ function SidebarPanel({ gameState, handSettings, updateHandSetting, mobile = fal
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="px-5 pt-5">
-        <div className="flex items-center justify-between gap-3">
-          <Title className="panel-label">Game state</Title>
-          <div className="flex items-center gap-2">
-            {state.screen_type && state.screen_type !== "waiting" ? (
-              <span className="pixel-font text-[16px] text-orange first-letter:uppercase">{state.screen_type} screen</span>
-            ) : null}
-            {mobile ? (
-              <SheetClose asChild>
-                <Button size="icon-sm" aria-label="Close game state panel">
-                  <X />
-                </Button>
-              </SheetClose>
-            ) : null}
-          </div>
-        </div>
-        <Description className="sr-only">
-          The run as read from your latest screenshots: ante, money, hands, discards, jokers and hand levels.
-        </Description>
+      <div className="flex min-h-11 items-center justify-between gap-3 px-5 pt-4">
+        <Title className="panel-label">Run notes</Title>
+        {mobile ? (
+          <SheetClose asChild>
+            <Button size="icon-sm" aria-label="Close run notes">
+              <X />
+            </Button>
+          </SheetClose>
+        ) : null}
+        <Description className="sr-only">What to watch for in this run, and the level of each poker hand.</Description>
       </div>
-      <div className="mt-3 min-h-0 flex-1 overflow-y-auto border-t-2 border-line px-5 pb-5 pt-2">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 pt-1">
         <GameStateCard state={state} handSettings={handSettings} updateHandSetting={updateHandSetting} />
       </div>
     </div>
@@ -165,7 +116,8 @@ export default function App() {
   const [fileNote, setFileNote] = useState("");
   const [dragging, setDragging] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarVisible, setSidebarVisible] = useState(true);
+  const [notesOpen, setNotesOpen] = useState(true);
+  const [mood, setMood] = useState("calm");
   const [promptsOpen, setPromptsOpen] = useState(false);
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -249,10 +201,12 @@ export default function App() {
   };
 
   const isEmpty = messages.length === 0;
+  // The puzzle tints the backdrop; a conversation is always calm.
+  const backdrop = isEmpty ? mood : "calm";
   const userMessageCount = messages.filter((message) => message.role === "user").length;
 
   return (
-    <LazyMotion features={domAnimation} strict>
+    <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user" transition={SPRING}>
         <div className="relative h-[100dvh] overflow-hidden text-ink">
           <a
@@ -265,7 +219,7 @@ export default function App() {
           >
             Skip to message box
           </a>
-          <div className="vignette-overlay pointer-events-none absolute inset-0" />
+          <Swirl mood={backdrop} />
           <input
             ref={fileInputRef}
             type="file"
@@ -289,133 +243,63 @@ export default function App() {
             </div>
           ) : null}
 
-          <div className="relative flex h-full xl:p-5">
-            <AnimatePresence initial={false}>
-              {sidebarVisible ? (
-                <m.aside
-                  key="sidebar"
-                  id="game-state-sidebar"
-                  aria-label="Game state"
-                  className="hidden shrink-0 overflow-hidden xl:block"
-                  style={{ width: SIDEBAR_WIDTH + SIDEBAR_GAP }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={reduceMotion ? { duration: 0 } : { duration: 0.12 }}
-                >
-                  <div className="terminal-shell h-full overflow-hidden" style={{ width: SIDEBAR_WIDTH }}>
-                    <SidebarPanel
-                      gameState={gameState}
-                      handSettings={handSettings}
-                      updateHandSetting={updateHandSetting}
-                    />
-                  </div>
-                </m.aside>
-              ) : null}
-            </AnimatePresence>
-
-            <main className="terminal-shell flex min-w-0 flex-1 flex-col overflow-hidden rounded-none border-0 xl:rounded-shell xl:border-2">
-              <header className="flex items-center justify-between gap-3 border-b-2 border-line bg-paper-3/60 px-3 py-3 sm:px-6 sm:py-3.5">
-                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-                    <SheetTrigger asChild>
-                      <Button size="icon" className="xl:hidden" aria-label="Open game state panel">
-                        <PanelLeftOpen />
-                      </Button>
-                    </SheetTrigger>
-                    <SheetContent side="left" className="mobile-sheet w-[92vw] max-w-[360px]">
-                      <SidebarPanel
-                        gameState={gameState}
-                        handSettings={handSettings}
-                        updateHandSetting={updateHandSetting}
-                        mobile
-                      />
-                    </SheetContent>
-                  </Sheet>
-
-                  <Button
-                    size="icon"
-                    className="hidden xl:inline-flex"
-                    aria-controls="game-state-sidebar"
-                    aria-expanded={sidebarVisible}
-                    aria-label={sidebarVisible ? "Hide game state" : "Show game state"}
-                    title={sidebarVisible ? "Hide game state" : "Show game state"}
-                    onClick={() => setSidebarVisible((value) => !value)}
-                  >
-                    {sidebarVisible ? <PanelLeftClose /> : <PanelLeftOpen />}
+          <main className="relative flex h-full flex-col">
+            <header className="app-header">
+              <h1 className="pixel-font text-[22px] leading-none text-ink sm:text-[33px]">
+                Balatro <span className="text-mult-text">Coach</span>
+              </h1>
+              <div className="flex shrink-0 items-center gap-3">
+                <span className={cn("pixel-font text-[16px] text-ink-muted", !isLoading && "sr-only")} role="status">
+                  {isLoading ? "Reading your run" : "Ready"}
+                </span>
+                {isEmpty ? null : (
+                  <Button variant="danger" size="sm" onClick={clearChat}>
+                    <RotateCcw />
+                    New chat
                   </Button>
+                )}
+              </div>
+            </header>
 
-                  <div className="min-w-0">
-                    <h1 className="pixel-font truncate text-[22px] leading-none text-ink sm:text-[33px]">Balatro <span className="text-mult-text">Coach</span></h1>
-                    <p className="mt-1.5 hidden max-w-2xl truncate text-[13px] text-ink-subtle sm:block">
-                      Coaching for blind survival, shop choices, score math, and joker order.
-                    </p>
-                  </div>
+            <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+              <SheetContent side="right" className="mobile-sheet w-[92vw] max-w-[360px]">
+                <SidebarPanel gameState={gameState} handSettings={handSettings} updateHandSetting={updateHandSetting} mobile />
+              </SheetContent>
+            </Sheet>
+
+            {isEmpty ? (
+              <div className="min-h-0 flex-1 overflow-y-auto" tabIndex={-1}>
+                <Landing onPick={handlePrompt} onAddScreenshots={openPicker} onMood={setMood} />
+              </div>
+            ) : (
+              <>
+                <RunStrip
+                  state={gameState}
+                  notesOpen={notesOpen}
+                  onToggleNotes={() => setNotesOpen((value) => !value)}
+                  onOpenSheet={() => setSidebarOpen(true)}
+                />
+                <div className="flex min-h-0 flex-1">
+                  <ChatContainerRoot className="min-w-0 flex-1">
+                    <ChatContainerFollow signal={userMessageCount} />
+                    <ChatContainerContent className="mx-auto max-w-[860px] gap-7 px-4 py-6 sm:px-6">
+                      <MessageList items={messages} onRetry={retry} busy={isLoading} />
+                    </ChatContainerContent>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+                      <ScrollButton className="pointer-events-auto" />
+                    </div>
+                  </ChatContainerRoot>
+                  {notesOpen ? (
+                    <aside id="run-notes" aria-label="Run notes" className="run-notes" style={{ width: NOTES_WIDTH }}>
+                      <SidebarPanel gameState={gameState} handSettings={handSettings} updateHandSetting={updateHandSetting} />
+                    </aside>
+                  ) : null}
                 </div>
+              </>
+            )}
 
-                <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-                  <span className="pixel-font sr-only text-[16px] text-ink-subtle sm:not-sr-only" role="status">
-                    {isLoading ? "Reading your run" : "Ready"}
-                  </span>
-
-                  <AnimatePresence initial={false}>
-                    {messages.length > 0 ? (
-                      <m.div
-                        key="clear"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.12 }}
-                      >
-                        <Button variant="danger" size="icon" className="sm:hidden" onClick={clearChat} aria-label="New chat">
-                          <RotateCcw />
-                        </Button>
-                        <Button variant="danger" className="hidden sm:inline-flex" onClick={clearChat}>
-                          <RotateCcw />
-                          New chat
-                        </Button>
-                      </m.div>
-                    ) : null}
-                  </AnimatePresence>
-                </div>
-              </header>
-
-              {gameState && (gameState.ante != null || gameState.resources?.money != null) ? (
-                <button
-                  type="button"
-                  onClick={() => setSidebarOpen(true)}
-                  className="pixel-font flex min-h-11 items-center gap-4 border-b-2 border-line bg-paper-3 px-4 text-[16px] text-ink-subtle xl:hidden"
-                >
-                  <span className="sr-only">Game state:</span>
-                  {gameState.ante != null ? <span>Ante <b className="font-normal text-orange">{gameState.ante}</b></span> : null}
-                  {gameState.resources?.money != null ? <b className="font-normal text-money">${gameState.resources.money}</b> : null}
-                  {gameState.resources?.hands != null ? <span>Hands <b className="font-normal text-chips-text">{gameState.resources.hands}</b></span> : null}
-                  {gameState.resources?.discards != null ? <span>Discards <b className="font-normal text-mult-text">{gameState.resources.discards}</b></span> : null}
-                  {gameState.jokers?.length ? <span className="ml-auto"><b className="font-normal text-ink">{gameState.jokers.length}</b> jokers</span> : null}
-                </button>
-              ) : null}
-
-              {isEmpty ? (
-                // A plain scroller: the chat container sticks to the bottom, which would hide the heading on phones.
-                <div className="min-h-0 flex-1 overflow-y-auto">
-                  <div className="mx-auto max-w-[920px] px-3 py-5 sm:px-6 lg:px-8">
-                    <EmptyState onPick={handlePrompt} onAddScreenshots={openPicker} />
-                  </div>
-                </div>
-              ) : (
-                <ChatContainerRoot className="flex-1">
-                  <ChatContainerFollow signal={userMessageCount} />
-                  <ChatContainerContent className="mx-auto max-w-[920px] gap-5 px-3 py-5 sm:px-6 lg:px-8">
-                    <MessageList items={messages} onRetry={retry} busy={isLoading} />
-                  </ChatContainerContent>
-                  <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-                    <ScrollButton className="pointer-events-auto" />
-                  </div>
-                </ChatContainerRoot>
-              )}
-
-              <div className="border-t-2 border-line bg-paper-3/60 px-3 pb-3 pt-3 sm:px-6 lg:px-8">
-                <div className="mx-auto max-w-[920px]">
+              <div className="composer-dock">
+                <div className="mx-auto max-w-[860px]">
                   <PromptInput
                     value={input}
                     onValueChange={setInput}
@@ -431,18 +315,18 @@ export default function App() {
                       aria-label="Ask the coach"
                       placeholder={
                         imageFiles.length > 0
-                          ? "Add a question, or send the screenshots as they are"
-                          : "Ask about a play, the shop or your joker order"
+                          ? "Add a question, or just send"
+                          : "Ask about your run"
                       }
                     />
 
                     {fileNote ? (
-                      <p className="px-3 pb-1 text-[13px] text-ink-muted" role="status">
+                      <p className="composer-note px-3 pb-1 text-[13px] text-ink-muted" role="status">
                         {fileNote}
                       </p>
                     ) : null}
 
-                    <PromptInputActions className="justify-between px-1 pb-1 pt-2">
+                    <PromptInputActions className="composer-actions p-1.5">
                       <div className="flex min-w-0 items-center gap-2">
                         <Button
                           variant="secondary"
@@ -452,7 +336,7 @@ export default function App() {
                           title={imageFiles.length >= MAX_FILES ? `${MAX_FILES} screenshots is the limit` : undefined}
                         >
                           <ImagePlus />
-                          <span className="sr-only min-[400px]:not-sr-only">Screenshots</span>
+                          <span className="sr-only sm:not-sr-only">Screenshots</span>
                           {imageFiles.length > 0 ? (
                             <span className="button-count">
                               {imageFiles.length}
@@ -470,7 +354,7 @@ export default function App() {
                             onClick={() => setPromptsOpen((value) => !value)}
                           >
                             <MessageSquareText />
-                            <span className="sr-only min-[400px]:not-sr-only">Quick prompts</span>
+                            <span className="sr-only sm:not-sr-only">Quick prompts</span>
                             <ChevronDown
                               className={cn("transition-transform duration-200 ease-out", promptsOpen && "rotate-180")}
                               aria-hidden="true"
@@ -492,7 +376,7 @@ export default function App() {
                       )}
                     </PromptInputActions>
 
-                    <Disclosure open={promptsOpen && !isEmpty} id="composer-prompts">
+                    <Disclosure open={promptsOpen && !isEmpty} id="composer-prompts" className="composer-prompts">
                       <DisclosureContent>
                         <ul className="flex flex-wrap gap-2 px-1 pb-1 pt-2" aria-label="Quick prompts">
                           {QUICK_PROMPTS.map((prompt) => (
@@ -515,8 +399,7 @@ export default function App() {
                   </PromptInput>
                 </div>
               </div>
-            </main>
-          </div>
+          </main>
         </div>
       </MotionConfig>
     </LazyMotion>

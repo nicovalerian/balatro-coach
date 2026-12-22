@@ -1,16 +1,24 @@
 # Balatro Coach UI theme
 
-A fan tool that should feel at home next to the game, drawn entirely in CSS (no game art).
-Tokens are at the top of `frontend/src/index.css`.
+A fan tool that feels at home next to the game and uses none of its art. Everything is drawn in
+code. Tokens are at the top of `frontend/src/index.css`.
 
-- **Background:** a slow red and blue paint swirl (`body::before`) with faint scanlines and a
-  vignette (`body::after`). It stops under reduced motion.
-- **Panels:** slate (`--paper-2`), a lighter 2px rim and a hard shadow straight down, no blur.
-  Insets (`--paper-3`) hold stats, jokers and replies.
+- **The first screen is a hand you can play.** Eight cards, three jokers, one hand left, 600 to
+  beat. The best flush falls short at 584; the pair of kings wins with 720, but only with Jolly
+  Joker left of The Duo (the other order scores 480). `src/lib/scoring.js` holds the rules. If you
+  change the hand or the jokers, score every play again and check that one line still wins.
+- **Backdrop:** marbled paint in hard pixels (`Swirl.jsx`, WebGL at a fifth of the screen size,
+  about 20 frames a second). It turns gold on a win and red on a loss, holds still under reduced
+  motion, and falls back to a CSS gradient.
+- **Cards:** ivory, with pixel suits drawn from character grids (`Cards.jsx`). Every joker name
+  gets its own mask, built by hashing the name, so any joker the reader finds has a face without
+  using game art.
+- **Few boxes.** The puzzle, the run strip and the headings sit on the paint. Only text you read at
+  length gets a dark plate. You speak on an ivory card.
+- **The verdict comes first.** A reply that opens with a short bold sentence shows it as a headline.
 - **Type:** the m6x11plus pixel face (by Daniel Linssen, free to use with credit) for headings,
-  labels, numbers and buttons, kept on its size grid (16, 22, 33px). Long advice and the
-  composer use Host Grotesk so they stay easy to read.
-- **Colour means what it means in a run:** chips blue (`--chips`), mult red (`--mult`), money
-  gold (`--money`), ante orange (`--orange`). A hand's score is a blue box and a red box.
-- **Buttons:** solid fills with a ledge they press into. Blue plays (Send, Add screenshots),
-  orange helps (Screenshots), red stops (Stop, New chat), slate for the rest.
+  labels, numbers and buttons, kept on multiples of 11px (16 is the one exception). Long text uses
+  Host Grotesk.
+- **Colour means what it means in a run:** chips blue, mult red, money gold, ante orange.
+- **Buttons:** solid fills with a ledge they press into. Blue plays, orange adds screenshots, red
+  starts over, slate for the rest.

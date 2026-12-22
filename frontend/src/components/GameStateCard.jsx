@@ -46,71 +46,12 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
   const sidebar = state.sidebar ?? {};
   const reminders = sidebar.reminders ?? [];
   const synergyTargets = sidebar.synergy_targets ?? [];
-  const jokers = state.jokers ?? [];
-  const resources = state.resources ?? {};
   const hasRead = state.screen_type && state.screen_type !== "waiting";
   const leveled = (handSettings ?? []).filter((hand) => hand.level > 1).length;
 
   return (
     <div className="divide-y-2 divide-line">
-      <div className="pb-4">
-        <dl className="grid grid-cols-4 gap-2">
-          <RunStat label="Ante" value={state.ante} tone="text-orange" />
-          <RunStat label="Money" value={resources.money != null ? `$${resources.money}` : null} tone="text-money" />
-          <RunStat label="Hands" value={resources.hands} tone="text-chips-text" />
-          <RunStat label="Discards" value={resources.discards} tone="text-mult-text" />
-        </dl>
-        {state.low_confidence ? (
-          <p className="mt-3 rounded-control border border-bad/50 bg-bad-soft px-3 py-2 text-[13px] leading-5 text-ink">
-            Low confidence read. Check the numbers above before acting on advice.
-          </p>
-        ) : state.confidence != null ? (
-          <p className="mt-2.5 text-[13px] text-ink-subtle">
-            Read from your screenshot, <span className="pixel-font text-[16px] text-money">{Math.round(state.confidence * 100)}%</span> confidence.
-          </p>
-        ) : (
-          <p className="mt-2.5 text-[13px] text-ink-subtle">Upload a screenshot to fill these in.</p>
-        )}
-      </div>
-
-      <div className="py-4">
-        <h3 className="panel-label flex items-baseline justify-between">
-          Jokers
-          {jokers.length > 0 ? (
-            <span className="pixel-font text-[16px] text-ink-subtle">Left to right</span>
-          ) : null}
-        </h3>
-        {jokers.length > 0 ? (
-          <ol className="mt-3 grid grid-cols-2 gap-2">
-            {jokers.map((joker, i) => (
-              <li
-                key={`${joker.name}-${i}`}
-                className="flex min-w-0 items-center gap-2 rounded-control border-2 border-line bg-paper-3 px-2 py-2"
-              >
-                <span className="pixel-font flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-paper pt-0.5 text-[16px] text-money">
-                  {i + 1}
-                </span>
-                <span className="min-w-0">
-                  <span className="block break-words text-[13px] font-medium leading-4 text-ink">
-                    {joker.name ?? "Unknown Joker"}
-                  </span>
-                  {joker.edition && joker.edition !== "base" ? (
-                    <span className="pixel-font mt-1 inline-block rounded-sm bg-paper px-1.5 pb-0.5 pt-1 text-[16px] leading-none text-chips-text first-letter:uppercase">
-                      {joker.edition}
-                    </span>
-                  ) : null}
-                </span>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="mt-2.5 text-[13px] leading-5 text-ink-subtle">
-            {hasRead ? "No jokers found on this screen." : "Your jokers show here, in scoring order."}
-          </p>
-        )}
-      </div>
-
-      <Section title="Run brief" defaultOpen={hasRead}>
+      <Section title="Brief" defaultOpen={hasRead}>
         <ul className="space-y-2">
           {reminders.map((item) => (
             <Bullet key={item} className="text-ink-muted">
@@ -134,6 +75,7 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
 
       <Section
         title="Hand levels"
+        defaultOpen
         meta={leveled > 0 ? `${leveled} leveled` : null}
         help={HAND_HELP}
       >
@@ -148,21 +90,6 @@ export default function GameStateCard({ state, handSettings, updateHandSetting }
           ))}
         </ul>
       </Section>
-    </div>
-  );
-}
-
-function RunStat({ label, title, value, tone }) {
-  const empty = value == null;
-  return (
-    <div className="stat-box">
-      <dt className="pixel-font text-[16px] leading-none text-ink-muted" title={title}>
-        {label}
-        {title ? <span className="sr-only"> ({title})</span> : null}
-      </dt>
-      <dd className={cn("pixel-font stat-value", empty ? "text-ink-subtle" : tone)}>
-        {empty ? "-" : value}
-      </dd>
     </div>
   );
 }

@@ -34,7 +34,13 @@ function applyToChildren(children) {
 }
 
 const MARKDOWN_COMPONENTS = {
-  p: ({ children }) => <p className="mb-3">{applyToChildren(children)}</p>,
+  p: ({ node, children }) => {
+    // Replies open with the verdict in bold; when one does, set it as the headline.
+    const first = node?.children?.[0];
+    const opens = node?.position?.start.offset === 0 && first?.tagName === "strong";
+    const short = (first?.children?.[0]?.value?.length ?? 999) <= 90;
+    return <p className={cn("mb-3", opens && short && "verdict")}>{applyToChildren(children)}</p>;
+  },
   ul: ({ children }) => <ul className="mb-3 list-disc space-y-1.5 pl-5 marker:text-ink-subtle">{children}</ul>,
   ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1.5 pl-5 marker:text-ink-subtle">{children}</ol>,
   li: ({ children }) => <li>{applyToChildren(children)}</li>,
@@ -111,7 +117,7 @@ export default function ChatMessage({ role, content, label, streaming, imagePrev
 
   return (
     <div className={cn("flex", isUser ? "justify-end" : "justify-start")} aria-busy={streaming || undefined}>
-      <div className={cn("min-w-0 max-w-[92%] sm:max-w-[80%]", isUser && "flex flex-col items-end")}>
+      <div className={cn("min-w-0", isUser ? "flex max-w-[88%] flex-col items-end sm:max-w-[70%]" : "w-full max-w-[720px]")}>
         {!isUser ? (
           <p className={cn("pixel-font mb-2 flex items-center gap-2 text-[22px] leading-none", meta.label)}>
             {isSystem ? <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> : null}

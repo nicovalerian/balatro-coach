@@ -1,12 +1,7 @@
-/* Hallmark · theme: console (deal: manual) · colourway: graphite · redesign: full · scope: app
-   critique: felt table, gold gradients, pixel caps and ledged buttons made the coach look like a
-   game skin; now an instrument panel: graphite in three steps, hairline panels, Host Grotesk for
-   what you read, Atkinson Hyperlegible Mono for what was read off the screen. Amber is you (your
-   messages, the primary action); cool blue is a reading (ante, money, chips, mult). */
-/* Theme: a fan tool that looks like it belongs next to the game. Chunky slate panels with hard
-   drop shadows, the m6x11 pixel face for labels, numbers and buttons, chips in blue and mult in
-   red, money in gold, over a slow red and blue paint swirl. Everything is drawn in CSS; no game
-   art is used. Long advice is set in a plain sans so it stays easy to read. */
+/* A fan tool that sits next to the game without borrowing its art. Paint moves behind everything
+   (Swirl.jsx, hard pixels), cards are ivory, chips are blue, mult is red, money is gold. There are
+   few boxes: the puzzle and the run sit straight on the paint, and only text you read at length
+   gets a dark plate. See BALATRO_THEME.md. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -23,18 +18,20 @@
 @layer base {
   :root {
     /* RGB triplets, so Tailwind can apply alpha. */
-    --paper: 18 24 27;
-    --paper-2: 46 58 62; /* panel */
-    --paper-3: 30 39 42; /* inset */
-    --control: 62 77 82;
-    --rule: 82 99 104;
-    --rule-2: 118 137 142;
-    --drop: 12 17 19; /* hard shadow under panels and buttons */
+    --paper: 12 15 22;
+    --paper-2: 27 32 44; /* panel */
+    --paper-3: 18 22 31; /* inset */
+    --control: 56 65 86;
+    --rule: 62 71 92;
+    --rule-2: 116 129 156;
+    --drop: 5 7 11; /* hard shadow under panels and buttons */
     --ink: 255 255 255;
-    --ink-muted: 218 227 229;
-    --ink-subtle: 165 182 186;
+    --ink-muted: 208 214 226;
+    --ink-subtle: 160 171 192;
 
-    --chips: 0 128 214; /* chips fill, white numerals on it */
+    --ivory: 255 246 224;
+    --card-ink: 27 31 42;
+    --chips: 0 118 200; /* chips fill, white numerals on it */
     --chips-text: 92 186 255;
     --mult: 222 64 54; /* mult fill */
     --mult-text: 255 118 104;
@@ -63,23 +60,23 @@
     --suit-spade: 200 210 220;
 
     /* shadcn/Radix contract (HSL) */
-    --background: 200 20% 9%;
+    --background: 222 29% 7%;
     --foreground: 0 0% 100%;
-    --card: 195 15% 21%;
+    --card: 222 24% 14%;
     --card-foreground: 0 0% 100%;
-    --popover: 195 15% 21%;
+    --popover: 222 24% 14%;
     --popover-foreground: 0 0% 100%;
     --primary: 204 100% 42%;
     --primary-foreground: 0 0% 100%;
     --secondary: 31 92% 55%;
     --secondary-foreground: 0 0% 10%;
-    --accent-hsl: 195 14% 28%;
-    --muted: 195 16% 14%;
-    --muted-foreground: 192 12% 69%;
+    --accent-hsl: 222 21% 28%;
+    --muted: 222 26% 10%;
+    --muted-foreground: 220 20% 69%;
     --destructive: 4 72% 54%;
     --destructive-foreground: 0 0% 100%;
-    --border: 193 12% 36%;
-    --input: 193 12% 36%;
+    --border: 222 19% 30%;
+    --input: 222 19% 30%;
     --ring: 37 89% 61%;
     --radius: 10px;
 
@@ -130,7 +127,6 @@
   body {
     margin: 0;
     overflow: hidden;
-    /* Transparent so the swirl behind it shows; html keeps the solid fallback. */
     background: transparent;
     color: rgb(var(--ink));
     font-family: var(--font-body);
@@ -139,33 +135,16 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* The paint swirl: two slow, overlapping gradients, red and blue, darkened so the panels
-     carry the contrast. It turns once every few minutes and stops under reduced motion. */
-  body::before,
-  body::after {
+  /* What shows before the paint starts, or without WebGL. */
+  body::before {
     content: "";
     position: fixed;
-    inset: -50vmax;
-    z-index: -2;
-    pointer-events: none;
-  }
-
-  body::before {
-    background:
-      radial-gradient(closest-side at 32% 38%, rgb(150 38 52 / 0.75), transparent 70%),
-      radial-gradient(closest-side at 68% 62%, rgb(24 82 150 / 0.8), transparent 70%),
-      conic-gradient(from 0deg at 50% 50%, rgb(92 24 38), rgb(20 52 102), rgb(110 30 44), rgb(18 46 92), rgb(92 24 38));
-    filter: saturate(1) brightness(0.8);
-    animation: swirl 240s linear infinite;
-  }
-
-  /* A faint scanline and vignette, like an old screen. */
-  body::after {
     inset: 0;
-    z-index: -1;
+    z-index: -2;
     background:
-      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 3px),
-      radial-gradient(ellipse at center, transparent 50%, rgb(0 0 0 / 0.55) 100%);
+      radial-gradient(60vmax 40vmax at 22% 30%, rgb(110 26 38), transparent 70%),
+      radial-gradient(60vmax 45vmax at 78% 70%, rgb(12 58 104), transparent 70%),
+      rgb(var(--paper));
   }
 
   button,
@@ -252,19 +231,6 @@
 
   .reading-copy {
     font-variant-numeric: tabular-nums;
-  }
-
-  /* ─── Panels: slate, a lighter rim, a hard shadow straight down ─────── */
-  .terminal-shell {
-    border: 2px solid rgb(var(--rule));
-    border-radius: var(--radius-shell);
-    background: rgb(var(--paper-2));
-    box-shadow: 0 6px 0 rgb(var(--drop));
-  }
-
-  .inset-panel {
-    border-radius: var(--radius-panel);
-    background: rgb(var(--paper-3));
   }
 
   /* ─── Buttons: solid colour, a ledge underneath that they press into ─ */
@@ -396,16 +362,39 @@
     display: block;
   }
 
+  /* You speak on an ivory card; the coach on a dark plate wide enough for its tables. */
   .chat-bubble-user {
-    background: rgb(var(--chips));
-    color: #fff;
-    box-shadow: 0 4px 0 rgb(0 74 128);
+    background: rgb(var(--ivory));
+    color: rgb(var(--card-ink));
+    font-weight: 500;
+    box-shadow: 0 4px 0 rgb(176 152 110);
   }
 
   .chat-bubble-assistant {
-    border: 2px solid rgb(var(--rule));
-    background: rgb(var(--paper-3));
+    background: rgb(var(--paper-3) / 0.94);
     color: rgb(var(--ink-muted));
+  }
+
+  .verdict {
+    color: rgb(var(--ink));
+    font-weight: 500;
+  }
+
+  .markdown-copy .verdict > strong:first-child {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: rgb(var(--money));
+    font-family: var(--font-pixel);
+    font-size: 33px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-shadow: var(--pixel-shadow);
+    -webkit-font-smoothing: none;
+  }
+
+  .markdown-copy .verdict > strong:first-child span {
+    font: inherit;
   }
 
   .chat-bubble-system {
@@ -506,6 +495,35 @@
     border-radius: var(--radius-panel);
     background: rgb(var(--paper-3));
     transition: border-color var(--dur-base) var(--ease-out);
+  }
+
+  /* One row: the text, then its buttons. Attachments, notes and prompts take rows of their own. */
+  .composer-shell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .composer-shell > * {
+    flex: 1 0 100%;
+  }
+
+  .composer-shell > textarea {
+    flex: 1 1 150px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .composer-shell > .composer-actions {
+    flex: 0 0 auto;
+  }
+
+  .composer-shell > .composer-note {
+    order: 1;
+  }
+
+  .composer-shell > .composer-prompts {
+    order: 2;
   }
 
   .composer-shell:focus-within {
@@ -642,44 +660,6 @@
     box-shadow: 0 1px 0 rgb(var(--drop));
   }
 
-  /* ─── Starters: four buttons in the panel colours ──────────────────── */
-  .starter-grid {
-    display: grid;
-    gap: 12px;
-  }
-
-  @media (min-width: 640px) {
-    .starter-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .starter-card {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 44px;
-    border: 2px solid rgb(var(--rule));
-    border-radius: var(--radius-panel);
-    background: rgb(var(--paper-3));
-    box-shadow: 0 4px 0 rgb(var(--drop));
-    padding: 0.875rem 1rem;
-    text-align: left;
-    transition:
-      transform var(--dur-fast) var(--ease-out),
-      box-shadow var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out);
-  }
-
-  .starter-card:hover {
-    border-color: rgb(var(--money));
-  }
-
-  .starter-card:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 rgb(var(--drop));
-  }
-
   .upload-dropzone {
     border: 2px dashed rgb(var(--rule-2));
     border-radius: var(--radius-panel);
@@ -694,26 +674,546 @@
     border-style: solid;
   }
 
-  /* ─── Run stats: the boxes down the side of a run ──────────────────── */
-  .stat-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    border-radius: var(--radius-control);
-    background: rgb(var(--paper-3));
-    padding: 8px 4px 9px;
+  /* ─── Frame ────────────────────────────────────────────────────────── */
+  .swirl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
   }
 
-  .stat-value {
+  .app-header {
     display: flex;
-    min-width: 100%;
+    min-height: 64px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .composer-dock {
+    flex-shrink: 0;
+    background: rgb(var(--paper) / 0.92);
+    padding: 0.75rem clamp(0.75rem, 3vw, 2.5rem) max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .run-strip {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 1rem clamp(1.25rem, 4vw, 3.5rem);
+    background: rgb(var(--paper) / 0.55);
+    padding: 0.875rem clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .run-read {
+    flex-shrink: 0;
+  }
+
+  .run-stats {
+    display: flex;
+    gap: clamp(1rem, 2.4vw, 2rem);
+    margin-bottom: 0.5rem;
+  }
+
+  .run-stat-value {
+    margin-top: 0.375rem;
+    font-size: 44px;
+    line-height: 0.85;
+  }
+
+  .run-jokers {
+    display: flex;
+    min-width: 0;
+    gap: 0.75rem;
+    overflow-x: auto;
+    padding: 2px 2px 4px;
+  }
+
+  .run-jokers li {
+    width: 84px;
+    flex-shrink: 0;
+  }
+
+  .run-joker-name {
+    display: block;
+    margin-top: 0.5rem;
+    color: rgb(var(--ink));
+    font-size: 13px;
+    line-height: 1.2;
+  }
+
+  .run-notes {
+    display: none;
+    flex-shrink: 0;
+    background: rgb(var(--paper) / 0.72);
+  }
+
+  @media (min-width: 1280px) {
+    .run-notes {
+      display: block;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .run-strip {
+      gap: 0.75rem;
+      padding-block: 0.625rem;
+    }
+
+    .run-stat-value {
+      font-size: 33px;
+    }
+
+    .run-jokers {
+      display: none;
+    }
+  }
+
+  /* ─── Cards ────────────────────────────────────────────────────────── */
+  .play-card {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 7;
+    width: 100%;
+    border-radius: 8px;
+    background: rgb(var(--ivory));
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255),
+      0 5px 0 rgb(0 0 0 / 0.45);
+    color: rgb(var(--card-ink));
+  }
+
+  .suit-heart { color: rgb(208 44 44); }
+  .suit-diamond { color: rgb(200 92 0); }
+  .suit-club { color: rgb(0 92 150); }
+  .suit-spade { color: rgb(52 48 84); }
+
+  .play-card-rank {
+    position: absolute;
+    left: 9%;
+    top: 6%;
+    font-family: var(--font-pixel);
+    font-size: 33px;
+    line-height: 0.8;
+    -webkit-font-smoothing: none;
+  }
+
+  .play-card-pip {
+    position: absolute;
+    left: 11%;
+    top: 32%;
+    width: 16%;
+  }
+
+  .play-card-center {
+    position: absolute;
+    bottom: 12%;
+    right: 14%;
+    width: 48%;
+  }
+
+  .joker-card {
+    display: flex;
+    aspect-ratio: 5 / 7;
+    width: 92px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgb(var(--paper-2));
+    box-shadow:
+      inset 0 0 0 3px rgb(var(--ivory)),
+      0 5px 0 rgb(0 0 0 / 0.45);
+  }
+
+  .joker-card.is-small {
+    width: 60px;
+    border-radius: 6px;
+    box-shadow:
+      inset 0 0 0 2px rgb(var(--ivory)),
+      0 3px 0 rgb(0 0 0 / 0.45);
+  }
+
+  .joker-card-mask {
+    width: 72%;
+  }
+
+  /* ─── Landing ──────────────────────────────────────────────────────── */
+  .landing {
+    container-type: inline-size;
+  }
+
+  .landing-hero {
+    display: grid;
+    max-width: 1440px;
+    margin: 0 auto;
+    gap: 2.5rem;
+    padding: clamp(1rem, 3vh, 2.5rem) clamp(1rem, 3vw, 2.5rem) 4rem;
+  }
+
+  .landing-title {
+    max-width: 9ch;
+    font-size: 55px;
+    line-height: 0.88;
+    color: rgb(var(--ink));
+    text-shadow: 0 4px 0 rgb(0 0 0 / 0.45);
+  }
+
+  .landing-own {
+    margin-top: 1.5rem;
+  }
+
+  /* On a phone the hand comes before the sales pitch. */
+  @container (max-width: 1039px) {
+    .landing-hero {
+      gap: 1.75rem;
+    }
+
+    .landing-pitch {
+      display: contents;
+    }
+
+    .landing-title {
+      max-width: 14ch;
+      font-size: 44px;
+    }
+
+    .landing-title + p {
+      margin-top: -1rem;
+      max-width: none;
+      font-size: 15px;
+    }
+
+    .landing-own {
+      order: 3;
+      margin-top: 0;
+    }
+  }
+
+  @container (min-width: 1040px) {
+    .landing-hero {
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      gap: clamp(2rem, 5cqw, 5rem);
+    }
+
+    .landing-title {
+      font-size: 88px;
+    }
+
+    .landing-own {
+      margin-top: 3rem;
+    }
+  }
+
+  .landing-sample {
+    background: rgb(var(--paper) / 0.8);
+    display: grid;
+    gap: 2.5rem;
+    padding: 4.5rem max(clamp(1rem, 3vw, 2.5rem), calc((100cqw - 1360px) / 2));
+  }
+
+  @container (min-width: 1040px) {
+    .landing-sample {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+      gap: 5rem;
+    }
+  }
+
+  .landing-ask {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 4.5rem clamp(1rem, 3vw, 2.5rem) 3.5rem;
+  }
+
+  .ask-row {
+    display: grid;
+    width: 100%;
+    max-width: 960px;
+    gap: 0.375rem 2rem;
+    align-items: baseline;
+    border-radius: var(--radius-control);
+    padding: 1rem 0.75rem;
+    margin-left: -0.75rem;
+    text-align: left;
+    color: rgb(var(--ink));
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .ask-row:hover {
+    background: rgb(var(--ivory));
+    color: rgb(var(--card-ink));
+    text-shadow: none;
+  }
+
+  .ask-row:hover span {
+    color: inherit;
+    text-shadow: none;
+  }
+
+  @container (min-width: 720px) {
+    .ask-row {
+      grid-template-columns: 300px 1fr;
+    }
+  }
+
+  /* ─── The puzzle ───────────────────────────────────────────────────── */
+  .puzzle {
+    min-width: 0;
+    user-select: none;
+  }
+
+  .puzzle-jokers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .puzzle-joker {
+    position: relative;
+    display: flex;
+    gap: 0.875rem;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
+  }
+
+  .puzzle-joker.is-loose {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .puzzle-joker.is-loose:active {
+    cursor: grabbing;
+  }
+
+  .puzzle-joker .joker-card,
+  .hand-slot .play-card {
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .puzzle-joker.is-scoring .joker-card {
+    transform: rotate(-5deg) scale(1.1);
+  }
+
+  .nudge {
+    display: inline-flex;
+    height: 30px;
+    width: 38px;
+    align-items: center;
     justify-content: center;
     border-radius: var(--radius-chip);
-    background: rgb(var(--paper));
-    padding: 5px 4px 3px;
-    font-size: 22px;
+    background: rgb(var(--control));
+    box-shadow: 0 3px 0 rgb(var(--drop));
+    color: #fff;
+  }
+
+  .nudge svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .nudge:hover:not(:disabled) {
+    background: rgb(var(--orange));
+  }
+
+  .nudge:disabled {
+    opacity: 0.35;
+  }
+
+  .puzzle-score {
+    margin-top: 1.75rem;
+  }
+
+  .puzzle-hand-name {
+    font-size: 33px;
     line-height: 1;
+    color: rgb(var(--ink));
+  }
+
+  .puzzle-sum {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .sum-box {
+    display: flex;
+    height: 60px;
+    width: 128px;
+    align-items: center;
+    padding: 4px 14px 0;
+    border-radius: var(--radius-control);
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 55px;
+    line-height: 1;
+    text-shadow: 0 3px 0 rgb(0 0 0 / 0.35);
+    -webkit-font-smoothing: none;
+  }
+
+  .sum-chips {
+    justify-content: flex-end;
+    background: rgb(var(--chips));
+  }
+
+  .sum-mult {
+    background: rgb(var(--mult));
+  }
+
+  .puzzle-total {
+    margin-left: 0.75rem;
+    font-size: 88px;
+    line-height: 60px;
+    text-shadow: 0 4px 0 rgb(0 0 0 / 0.45);
+  }
+
+  .puzzle-hand {
+    display: flex;
+    margin-top: 2.75rem;
+    padding-left: 0;
+  }
+
+  /* A held hand: a shallow arc, each card over the last. */
+  .hand-slot {
+    --from-middle: calc(var(--i) - 3.5);
+    position: relative;
+    width: 116px;
+    flex: 0 1 116px;
+    min-width: 0;
+    border-radius: 8px;
+    transform: translateY(calc(var(--from-middle) * var(--from-middle) * 1.3px)) rotate(calc(var(--from-middle) * 1.4deg));
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .hand-slot + .hand-slot {
+    margin-left: -14px;
+  }
+
+  .hand-slot:hover:not([aria-disabled]) .play-card {
+    transform: translateY(-8px);
+  }
+
+  .hand-slot.is-picked .play-card {
+    transform: translateY(-26px);
+  }
+
+  .hand-slot.is-idle .play-card {
+    transform: translateY(-26px);
+    filter: brightness(0.6);
+  }
+
+  .hand-slot.is-scoring .play-card {
+    transform: translateY(-34px) rotate(-3deg) scale(1.05);
+  }
+
+  .hand-slot:focus-visible {
+    z-index: 2;
+    outline-offset: 4px;
+  }
+
+  .score-pop {
+    position: absolute;
+    left: 0;
+    top: -58px;
+    z-index: 6;
+    border-radius: var(--radius-chip);
+    padding: 5px 10px 2px;
+    color: #fff;
+    font-family: var(--font-pixel);
+    font-size: 33px;
+    line-height: 1;
+    text-shadow: var(--pixel-shadow);
+    -webkit-font-smoothing: none;
+  }
+
+  .puzzle-joker .score-pop {
+    top: -20px;
+    left: 52px;
+  }
+
+  .score-pop-chips {
+    background: rgb(var(--chips));
+  }
+
+  .score-pop-mult {
+    background: rgb(var(--mult));
+  }
+
+  .puzzle-foot {
+    display: flex;
+    min-height: 124px;
+    align-items: flex-start;
+    margin-top: 2.25rem;
+  }
+
+  .puzzle-play {
+    min-width: 180px;
+    min-height: 54px;
+    font-size: 22px;
+  }
+
+  .puzzle-verdict {
+    max-width: 680px;
+    border-radius: var(--radius-panel);
+    background: rgb(var(--paper) / 0.88);
+    padding: 0.875rem 1.125rem 1.125rem;
+  }
+
+  @media (max-width: 719px) {
+    .puzzle-joker {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .puzzle-joker .joker-card {
+      width: 60px;
+    }
+
+    .puzzle-score {
+      margin-top: 1rem;
+    }
+
+    .puzzle-hand-name {
+      font-size: 22px;
+    }
+
+    .puzzle-sum {
+      margin-top: 0.375rem;
+    }
+
+    .puzzle-foot {
+      margin-top: 1.75rem;
+    }
+
+    .nudge {
+      height: 40px;
+      width: 44px;
+    }
+
+    .sum-box {
+      height: 48px;
+      width: 88px;
+      font-size: 44px;
+    }
+
+    .puzzle-total {
+      font-size: 55px;
+      line-height: 48px;
+      margin-left: 0;
+    }
+
+    .hand-slot + .hand-slot {
+      margin-left: -10px;
+    }
+
+    .play-card-rank {
+      font-size: 22px;
+    }
   }
 
   /* ─── Sidebar ──────────────────────────────────────────────────────── */
@@ -793,14 +1293,8 @@
   }
 
   .mobile-sheet {
-    border-right: 2px solid rgb(var(--rule));
+    border-left: 2px solid rgb(var(--rule));
     background: rgb(var(--paper-2));
-  }
-}
-
-@keyframes swirl {
-  to {
-    transform: rotate(360deg);
   }
 }
 
@@ -838,17 +1332,12 @@
     scroll-behavior: auto !important;
   }
 
-  body::before {
-    animation: none !important;
-  }
-
   .thinking-dot,
   .streaming-cursor {
     opacity: 1;
   }
 
   .action-button:active:not(:disabled),
-  .starter-card:active,
   .prompt-chip:active {
     transform: none;
   }
