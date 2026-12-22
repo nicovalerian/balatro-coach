@@ -1,5 +1,5 @@
 """
-Balatro coaching via DigitalOcean Serverless Inference.
+Balatro coaching via OpenRouter.
 
 Flow:
   1. Build query from game_state JSON + user message
@@ -53,7 +53,7 @@ Key mechanics you know deeply:
 - Hand types and their base chips/mult values
 - Planet cards scale specific hand types permanently
 - Tarot cards modify cards or provide mult; Spectral cards are powerful but unpredictable
-- Interest mechanic: $1 per $5 held, max $25 interest per round
+- Interest mechanic: $1 per $5 held, max $5 per round (reached at $25 held) unless a voucher raises it
 - Boss blinds and their debuff effects
 - Skip blind rewards vs beating the blind tradeoffs
 
@@ -90,10 +90,10 @@ RULES_GUARDRAILS_NOTE = (
     "- Full House: 40×4, +25c/+2m (Saturn)\n"
     "- Four of a Kind: 60×7, +30c/+3m (Mars)\n"
     "- Straight Flush: 100×8, +40c/+4m (Neptune)\n"
-    "- Royal Flush: 100×8, +40c/+4m (Planet X)\n"
-    "- Five of a Kind: 120×12, +35c/+3m (Eris)\n"
+    "- Royal Flush: 100×8, +40c/+4m (Neptune)\n"
+    "- Five of a Kind: 120×12, +35c/+3m (Planet X)\n"
     "- Flush House: 140×14, +40c/+4m (Ceres)\n"
-    "- Flush Five: 160×16, +50c/+3m (Black Hole)\n"
+    "- Flush Five: 160×16, +50c/+3m (Eris)\n"
     "Formula: chips = base + (level−1) × chips_per_level; mult = base + (level−1) × mult_per_level"
 )
 

@@ -9,9 +9,9 @@ services:
       - "8000:8000"
     environment:
       - MODEL_ACCESS_KEY=${MODEL_ACCESS_KEY}
-      - INFERENCE_BASE_URL=${INFERENCE_BASE_URL:-https://inference.do-ai.run/v1}
-      - MODEL=${MODEL:-deepseek-v4.1-flash}
-      - SYNERGY_MODEL=${SYNERGY_MODEL:-deepseek-v4.1-flash}
+      - INFERENCE_BASE_URL=${INFERENCE_BASE_URL:-https://openrouter.ai/api/v1}
+      - MODEL=${MODEL:-anthropic/claude-haiku-5.5}
+      - SYNERGY_MODEL=${SYNERGY_MODEL:-anthropic/claude-haiku-5.5}
     volumes:
       # Persist ChromaDB index and downloaded models between restarts
       - ./backend/data:/app/data

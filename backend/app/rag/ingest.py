@@ -441,7 +441,7 @@ Format as plain text, no headers needed."""
 def generate_synergy_notes(
     joker_names: list[str],
     client: OpenAI,
-    model: str = "deepseek-v4.1-flash",
+    model: str = "anthropic/claude-haiku-5.5",
 ) -> Iterator[dict]:
     """Generate synergy notes for each joker using serverless inference."""
     for name in joker_names:

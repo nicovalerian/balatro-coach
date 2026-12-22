@@ -13,10 +13,10 @@ class Settings(BaseSettings):
     )
 
     model_access_key: str
-    inference_base_url: str = "https://inference.do-ai.run/v1"
-    model: str = "deepseek-v4.1-flash"
-    model_fallbacks: str = "glm-5.3-flash,openai-gpt-oss-120b"
-    synergy_model: str = "deepseek-v4.1-flash"
+    inference_base_url: str = "https://openrouter.ai/api/v1"
+    model: str = "anthropic/claude-haiku-5.5"
+    model_fallbacks: str = "openai/gpt-6-luna,deepseek/deepseek-v4.1-flash-1214"
+    synergy_model: str = "anthropic/claude-haiku-5.5"
     stream_chunk_timeout: int = 60  # seconds; OpenAI client read timeout per chunk
 
     # CV
