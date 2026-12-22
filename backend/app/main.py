@@ -12,6 +12,7 @@ import asyncio
 import io
 import json
 import logging
+import math
 import time
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
@@ -37,25 +38,50 @@ _coach = None
 MAX_CHAT_IMAGES = 3
 MAX_GAME_STATE_CHARS = 20_000
 
-# Every question costs money, so each visitor gets a limited number. It is counted in memory per
-# instance: a speed bump, not a hard cap. The spending limit on the API key is the hard cap.
-RATE_LIMIT = 20
-RATE_WINDOW = 600  # seconds
+MAX_MESSAGE_CHARS = 2_000
+
+# Every question costs money, so each visitor gets a limited number, and so does the whole site.
+# Counts live in memory, so a restart clears them and each instance keeps its own. The spending
+# limit on the API key is the hard cap.
+VISITOR_LIMITS = ((20, 600), (60, 86_400))  # (questions, seconds)
+SITE_LIMIT = (600, 86_400)
 _hits: dict[str, list[float]] = {}
+_site_hits: list[float] = []
+
+
+def _wait_for(times: list[float], limit: int, window: int, now: float) -> int:
+    """Seconds until there is room for one more, or 0. Times are oldest first."""
+    if len(times) < limit:
+        return 0
+    return max(0, math.ceil(times[-limit] + window - now))
 
 
 def _rate_limit_wait(ip: str) -> int:
-    """Seconds until this visitor may ask again, or 0."""
+    """Counts one question. Returns the seconds until this visitor may ask again, or 0."""
     now = time.monotonic()
-    recent = [t for t in _hits.get(ip, []) if now - t < RATE_WINDOW]
-    if len(recent) >= RATE_LIMIT:
-        _hits[ip] = recent
-        return int(recent[0] + RATE_WINDOW - now) + 1
-    _hits[ip] = [*recent, now]
+    longest = max(window for _, window in VISITOR_LIMITS)
+    mine = [t for t in _hits.get(ip, []) if now - t < longest]
+    _site_hits[:] = [t for t in _site_hits if now - t < SITE_LIMIT[1]]
+    wait = max(
+        _wait_for(_site_hits, *SITE_LIMIT, now),
+        *(_wait_for(mine, limit, window, now) for limit, window in VISITOR_LIMITS),
+    )
+    if wait:
+        return wait
+    _hits[ip] = [*mine, now]
+    _site_hits.append(now)
     if len(_hits) > 5000:
-        for key in [k for k, v in _hits.items() if now - v[-1] >= RATE_WINDOW]:
+        for key in [k for k, v in _hits.items() if now - v[-1] >= longest]:
             del _hits[key]
     return 0
+
+
+def _limit_visitor(request: Request) -> None:
+    # Vercel sets this header itself, so a visitor can't make one up there.
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    wait = _rate_limit_wait(forwarded or (request.client.host if request.client else "unknown"))
+    if wait:
+        raise HTTPException(429, "Too many questions.", headers={"Retry-After": str(wait)})
 
 
 def _parse_history(raw_history: str | None) -> list[dict[str, str]]:
@@ -439,8 +465,9 @@ async def health():
 
 
 @app.post("/api/analyze")
-async def analyze_screenshot(file: UploadFile = File(...)):
+async def analyze_screenshot(request: Request, file: UploadFile = File(...)):
     """CV only: returns game state JSON for debugging / display."""
+    _limit_visitor(request)
     uploads = await _read_image_uploads([file], max_files=1)
     image = uploads[0]["image"]
 
@@ -467,10 +494,9 @@ async def chat(
     Accepts optional screenshot upload alongside the text message. Without one, game_state is
     the run from an earlier screenshot, so follow-up questions keep it.
     """
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    wait = _rate_limit_wait(forwarded or (request.client.host if request.client else "unknown"))
-    if wait:
-        raise HTTPException(429, "Too many questions.", headers={"Retry-After": str(wait)})
+    _limit_visitor(request)
+    if len(message) > MAX_MESSAGE_CHARS:
+        raise HTTPException(400, f"Questions can be up to {MAX_MESSAGE_CHARS:,} characters.")
 
     image_bytes_list: list[bytes] = []
     chat_history = _parse_history(history)

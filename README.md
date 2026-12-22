@@ -14,7 +14,7 @@ AI coaching for [Balatro](https://www.playbalatro.com/): upload a screenshot, ex
 | Retrieval | ChromaDB + BM25 (RRF merge) + cross-encoder reranker |
 | LLM | OpenRouter (`/v1/chat/completions`) |
 | CI/CD | GitHub Actions |
-| Hosting | Docker Compose locally, Render (example cloud deploy) |
+| Hosting | Docker Compose locally, Vercel (`vercel.json`: Vite frontend, FastAPI container) |
 
 ---
 

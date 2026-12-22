@@ -19,14 +19,25 @@ function loadHandSettings() {
   }
 }
 
+/** "3 hours", rounded up so nobody comes back too early. */
+function waitText(seconds) {
+  const [amount, unit] =
+    seconds < 90
+      ? [seconds, "second"]
+      : seconds < 5400
+        ? [Math.ceil(seconds / 60), "minute"]
+        : [Math.ceil(seconds / 3600), "hour"];
+  return `${amount} ${unit}${amount === 1 ? "" : "s"}`;
+}
+
 /** Plain words for what went wrong. The question and screenshots are kept for a retry. */
 export function describeError(error) {
   switch (error?.kind) {
     case "http":
       if (error.status === 429)
         return error.retryAfter
-          ? `The coach is busy right now. Try again in ${error.retryAfter} seconds.`
-          : "The coach is busy right now. Try again in a moment.";
+          ? `That's the limit on questions for now. Try again in ${waitText(error.retryAfter)}.`
+          : "That's a lot of questions at once. Try again in a minute.";
       if (error.status === 413) return "Those screenshots are too large to send. Try smaller images.";
       if (error.status >= 400 && error.status < 500)
         return "The coach couldn't read that request. Check that the files are screenshots and try again.";

@@ -85,10 +85,30 @@ def test_all_150_jokers_are_known():
     assert len(ALL_JOKER_NAMES) == 150 and {"Golden Joker", "Canio", "To Do List"} <= ALL_JOKER_NAMES
 
 
-def test_rate_limit_stops_a_visitor_after_the_limit(monkeypatch):
+def _fresh_limits(monkeypatch, visitor, site):
     from app import main
 
+    clock = [1000.0]
     monkeypatch.setattr(main, "_hits", {})
-    assert [main._rate_limit_wait("a") for _ in range(main.RATE_LIMIT)] == [0] * main.RATE_LIMIT
-    assert 0 < main._rate_limit_wait("a") <= main.RATE_WINDOW + 1
-    assert main._rate_limit_wait("b") == 0
+    monkeypatch.setattr(main, "_site_hits", [])
+    monkeypatch.setattr(main, "VISITOR_LIMITS", visitor)
+    monkeypatch.setattr(main, "SITE_LIMIT", site)
+    monkeypatch.setattr(main.time, "monotonic", lambda: clock[0])
+    return main._rate_limit_wait, clock
+
+
+def test_visitor_limits_cover_bursts_and_the_day(monkeypatch):
+    ask, clock = _fresh_limits(monkeypatch, ((2, 600), (3, 86_400)), (100, 86_400))
+    assert [ask("a"), ask("a")] == [0, 0]
+    assert ask("a") == 600
+    assert ask("b") == 0
+    clock[0] += 601
+    assert ask("a") == 0
+    clock[0] += 601
+    assert ask("a") > 80_000
+
+
+def test_site_limit_covers_every_visitor(monkeypatch):
+    ask, _ = _fresh_limits(monkeypatch, ((20, 600),), (3, 86_400))
+    assert [ask(ip) for ip in "abc"] == [0, 0, 0]
+    assert ask("d") == 86_400
