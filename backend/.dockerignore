@@ -3,6 +3,7 @@ __pycache__/
 .ruff_cache/
 .venv/
 tests/
+evals/
 data/chroma/
 data/*.jsonl
 data/joker_art.npz

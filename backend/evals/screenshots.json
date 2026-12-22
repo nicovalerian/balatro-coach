@@ -1,0 +1,331 @@
+[
+ {
+  "id": "spanish-aces",
+  "file": "data/screenshots/test-1.jfif",
+  "jokers": [
+   {
+    "name": "Square Joker",
+    "edition": "foil"
+   },
+   {
+    "name": "Scholar",
+    "edition": "base"
+   },
+   {
+    "name": "Mime",
+    "edition": "base"
+   },
+   {
+    "name": "Yorick",
+    "edition": "base"
+   },
+   {
+    "name": "Yorick",
+    "edition": "base"
+   }
+  ],
+  "hand": "AS glass, AS bonus, AS glass, AH steel, AC lucky, AC red-seal, AD mult, AD glass",
+  "consumables": [],
+  "blind": "Big Blind",
+  "target": 1650000,
+  "score": 0,
+  "hands": 4,
+  "discards": 0,
+  "money": 82,
+  "ante": 10,
+  "round": 27
+ },
+ {
+  "id": "big-blind-scoring",
+  "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/96208723dbedef49d71bf1b0a74aee1689018c50/ss_96208723dbedef49d71bf1b0a74aee1689018c50.1920x1080.jpg",
+  "jokers": [
+   {
+    "name": "Mime",
+    "edition": "base"
+   },
+   {
+    "name": "Credit Card",
+    "edition": "base"
+   },
+   null,
+   {
+    "name": "Ceremonial Dagger",
+    "edition": "base"
+   }
+  ],
+  "hand": "AS, KD, QC, 10S",
+  "consumables": [],
+  "blind": "Big Blind",
+  "target": 1200,
+  "score": 0,
+  "hands": 3,
+  "discards": 2,
+  "money": 22,
+  "ante": 2,
+  "round": 4
+ },
+ {
+  "id": "arcana-pack",
+  "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/ss_4862112e5030f74a5818cd4c31347d699ac5adf3.1920x1080.jpg",
+  "jokers": [],
+  "hand": "KC, 10S, 10D, AC glass, 9S, 9H, 5H, 3C"
+ },
+ {
+  "id": "the-eye",
+  "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/ss_3be65a7dd3be072d567e11883d208861a7e959fa.1920x1080.jpg",
+  "jokers": [
+   {
+    "name": "DNA",
+    "edition": "base"
+   },
+   null,
+   {
+    "name": "Fortune Teller",
+    "edition": "base"
+   },
+   null,
+   null,
+   {
+    "name": "Canio",
+    "edition": "base"
+   }
+  ],
+  "hand": "6C, 3S, 2C",
+  "consumables": [],
+  "blind": "The Eye",
+  "target": 1340000,
+  "score": 0,
+  "hands": 3,
+  "discards": 1,
+  "money": 4,
+  "ante": 12,
+  "round": 1
+ },
+ {
+  "id": "must-play-five",
+  "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/ss_075cb45cbfa97d8139fb11f21667d6e35f908640.1920x1080.jpg",
+  "jokers": [],
+  "hand": "AH, AC, KD, 9H, 7D, 4C, 3S, 3C"
+ },
+ {
+  "id": "fibonacci-open",
+  "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/ss_204350350761316ad3aa8b0184689f3f93e01f7b.1920x1080.jpg",
+  "jokers": [
+   {
+    "name": "Golden Joker",
+    "edition": "base"
+   },
+   {
+    "name": "Ride the Bus",
+    "edition": "base"
+   },
+   {
+    "name": "Blackboard",
+    "edition": "base"
+   },
+   {
+    "name": "Fibonacci",
+    "edition": "base"
+   },
+   {
+    "name": "Throwback",
+    "edition": "base"
+   }
+  ],
+  "hand": "JH, 10H, AH ?, 2C, 3D glass, 5S, 8C lucky, 6H",
+  "consumables": [
+   "The Wheel of Fortune",
+   "Aura"
+  ]
+ },
+ {
+  "id": "celestial-pack",
+  "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/ss_ddee13031ad8ba66ac7806a46f6e5519d32e767d.1920x1080.jpg",
+  "jokers": [
+   {
+    "name": "Mad Joker",
+    "edition": "base"
+   },
+   null,
+   {
+    "name": "Abstract Joker",
+    "edition": "base"
+   },
+   {
+    "name": "Misprint",
+    "edition": "base"
+   }
+  ],
+  "hand": "",
+  "consumables": [
+   "The Lovers"
+  ],
+  "hands": 1,
+  "discards": 3,
+  "money": 2,
+  "ante": 3,
+  "round": 6
+ },
+ {
+  "id": "ouija",
+  "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/d8bca9a646921db5ecd24c25571b79e4ff15aa60/ss_d8bca9a646921db5ecd24c25571b79e4ff15aa60.1920x1080.jpg",
+  "jokers": [
+   {
+    "name": "Throwback",
+    "edition": "base"
+   },
+   {
+    "name": "Acrobat",
+    "edition": "base"
+   },
+   {
+    "name": "Swashbuckler",
+    "edition": "base"
+   },
+   {
+    "name": "Certificate",
+    "edition": "base"
+   }
+  ],
+  "hand": "3C, 3H, 3D, 3H, 3C, 3C, 3D, 3D",
+  "blind": "The Goad",
+  "target": 600,
+  "score": 0,
+  "hands": 4,
+  "discards": 2,
+  "money": 8,
+  "ante": 1,
+  "round": 2
+ },
+ {
+  "id": "shop",
+  "url": "https://balatrowiki.org/w/Special:FilePath/Screenshot_in_shop.png",
+  "jokers": [],
+  "hand": "",
+  "shop": [
+   "Raised Fist",
+   "Hack",
+   "Planet Merchant",
+   "Buffoon Pack",
+   "Jumbo Celestial Pack"
+  ],
+  "consumables": [],
+  "hands": 4,
+  "discards": 4,
+  "money": 10,
+  "ante": 1,
+  "round": 1
+ },
+ {
+  "id": "the-arm",
+  "url": "https://balatrowiki.org/w/Special:FilePath/Combo_1.png",
+  "jokers": [
+   {
+    "name": "Juggler",
+    "edition": "base"
+   },
+   {
+    "name": "Credit Card",
+    "edition": "base"
+   },
+   {
+    "name": "Scholar",
+    "edition": "base"
+   },
+   {
+    "name": "Ceremonial Dagger",
+    "edition": "base"
+   },
+   {
+    "name": "8 Ball",
+    "edition": "base"
+   }
+  ],
+  "hand": "QC, JD, 7H, 7C, 3S, 2D",
+  "consumables": [
+   "Justice",
+   "Earth"
+  ],
+  "blind": "The Arm",
+  "target": 5600,
+  "score": 88,
+  "hands": 1,
+  "discards": 3,
+  "money": 4,
+  "ante": 3,
+  "round": 1
+ },
+ {
+  "id": "the-club",
+  "url": "https://balatrowiki.org/w/Special:FilePath/Combo_2.png",
+  "jokers": [
+   {
+    "name": "Four Fingers",
+    "edition": "base"
+   },
+   {
+    "name": "Mime",
+    "edition": "base"
+   },
+   {
+    "name": "Certificate",
+    "edition": "base"
+   },
+   {
+    "name": "Runner",
+    "edition": "base"
+   },
+   {
+    "name": "Blue Joker",
+    "edition": "base"
+   },
+   {
+    "name": "Superposition",
+    "edition": "base"
+   }
+  ],
+  "hand": "KD, QD, JD, 9C debuffed, 7H, 5D, 4D, 2H",
+  "consumables": [
+   "Grim"
+  ],
+  "blind": "The Club",
+  "target": 90000,
+  "score": 0,
+  "hands": 3,
+  "discards": 5,
+  "money": 4,
+  "ante": 7,
+  "round": 1
+ },
+ {
+  "id": "raised-fist-open",
+  "url": "https://balatrowiki.org/w/Special:FilePath/Combo_3.png",
+  "jokers": [
+   {
+    "name": "Golden Joker",
+    "edition": "base"
+   },
+   {
+    "name": "Ride the Bus",
+    "edition": "base"
+   },
+   {
+    "name": "Blackboard",
+    "edition": "base"
+   },
+   {
+    "name": "Raised Fist",
+    "edition": "base"
+   },
+   {
+    "name": "Sock and Buskin",
+    "edition": "base"
+   }
+  ],
+  "hand": "KC foil, 10H, 6C, 5C, 5D, 5D, 4C, 4D",
+  "consumables": [
+   "The Chariot",
+   "Black Hole"
+  ]
+ }
+]

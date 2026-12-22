@@ -56,16 +56,16 @@ Reply with one JSON object and nothing else:
 - hand: the playing cards held along the bottom, left to right. Cards overlap, so count every top-left corner; a counter such as 8/8 under the hand gives the total.
 - rank: 2-10, J, Q, K or A. suit: Hearts, Diamonds, Clubs or Spades. With high-contrast colours, Clubs are blue and Diamonds are orange, so go by the shape.
 - enhancement, by the card's background (null for a plain white card):
-  glass: grey and see-through with wide white diagonal stripes. steel: smooth pale blue-grey metal, no stripes.
+  glass: grey and see-through with wide white diagonal stripes. steel: smooth pale lavender-blue metal over the whole card, clearly not white, with at most a faint sheen.
   gold: golden yellow. lucky: tan, torn, crumpled paper. mult: red and black wavy layers. bonus: blue arrows down the sides.
   wild: several suits mixed on one card. stone: grey rock with no rank or suit.
-- edition: foil, holographic, polychrome, negative, or null. seal: gold, red, blue, purple (a wax stamp), or null.
+- edition, a shine over the whole card, picture included: foil (blue tint with bright curved streaks), holographic (pink and orange tint with a fine grid), polychrome (rainbow colours), negative (inverted, dark), or null. seal: gold, red, blue, purple (a wax stamp), or null.
 - played: how many cards are out on the table being scored, 0 if none. Don't list them in hand.
 - consumables: Tarot, Planet and Spectral cards the player owns (top right). The name is printed at the bottom of the card.
 - shop: what is for sale, or the choices in an opened booster pack: jokers (names from the list above), Tarot, Planet and Spectral cards, vouchers, booster packs and playing cards, row by row, left to right.
 - deck_left, deck_total: the two numbers under the deck at the bottom right, such as 44/52.
 - hand_type, hand_level: the poker hand named above the blue and red boxes and its lvl, null if none is named.
-- blind: the name at the top left, such as Small Blind or The Goad. boss_effect: the line under it that says what the boss does, or a large message such as "Must play 5 cards". target: "Score at least". ante: the first number of two.
+- blind: the name at the top left, such as Small Blind or The Goad, in English even if the game is in another language. boss_effect: the line under it that says what the boss does, or a large message such as "Must play 5 cards". target: "Score at least". ante: the first number of two.
 - booster packs: include Jumbo or Mega when the pack says so.
 - If a Run Info or Collection window covers the screen, its cards are only examples: leave out every card inside it.
 - Read numbers from the panel on the left. Use null for any you can't see, and an empty list for anything that isn't on screen."""
@@ -150,13 +150,14 @@ def parse_reading(text: str) -> dict | None:
             "name": closest(_text(item.get("name")), "joker"),
             "slot": slot,
             "edition": _one_of(item.get("edition"), EDITIONS) or "base",
-            "x": _fraction(item.get("x")),
+            "x": _number(item.get("x")),
             "stickers": [s for s in map(_lower, _strings(item.get("stickers"))) if s in STICKERS],
             "debuffed": item.get("debuffed") is True,
             "text": _text(item.get("text"), 300),
         }
         for slot, item in enumerate(_dicts(raw.get("jokers")))
     ]
+    _as_fractions(jokers)
     hand = []
     for item in _dicts(raw.get("hand")):
         rank = str(item.get("rank", "")).strip().upper()
@@ -329,8 +330,15 @@ def _dicts(value: object) -> list[dict]:
     return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
 
-def _fraction(percent: object) -> float:
-    return min(max(float(percent), 0.0), 100.0) / 100 if isinstance(percent, (int, float)) else 0.0
+def _number(value: object) -> float:
+    return max(float(value), 0.0) if isinstance(value, (int, float)) else 0.0
+
+
+def _as_fractions(jokers: list[dict]) -> None:
+    """Turn every x into 0 to 1. Asked for percent, models sometimes answer in thousandths."""
+    scale = 1000 if any(joker["x"] > 100 for joker in jokers) else 100
+    for joker in jokers:
+        joker["x"] = min(joker["x"] / scale, 1.0)
 
 
 def _one_of(value: object, allowed: set[str]) -> str | None:

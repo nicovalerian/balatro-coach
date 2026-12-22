@@ -1,3 +1,4 @@
+import pytest
 from app.cv.joker_names import ALL_JOKER_NAMES
 from app.cv.vision_read import name_by_art, name_shop_by_art, parse_reading, state_from_reading
 from app.game.details import board_for
@@ -142,3 +143,9 @@ def test_wee_joker_is_told_from_joker_by_its_size():
     assert _joker_or_wee(wee, [wee, other], 0.07) == "Wee Joker"
     assert _joker_or_wee(wee, [wee], 0.07) == "Wee Joker"
     assert _joker_or_wee(other, [other], 0.07) == "Mime"
+
+
+@pytest.mark.parametrize("places", [(31, 57), (310, 570)])
+def test_joker_places_are_read_in_percent_or_thousandths(places):
+    reading = parse_reading('{"jokers": [{"name": "Mime", "x": %d}, {"name": "Yorick", "x": %d}]}' % places)
+    assert [j["x"] for j in reading["jokers"]] == [0.31, 0.57]

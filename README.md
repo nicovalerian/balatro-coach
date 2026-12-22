@@ -151,6 +151,33 @@ pytest tests/ -v -s
 
 The test suite measures retrieval quality on a 10-query golden dataset (Hit@K, MRR, Precision@K) and unit-tests RRF merge, ID uniqueness, adaptive split, query formulation, context truncation, rule correction, hand evaluation, the play solver and the screenshot reader.
 
+### Accuracy
+
+Two scripts in `backend/evals/` measure the whole coach with the real model. They need `MODEL_ACCESS_KEY` and cost a little to run. Results from 22 Dec 2026 with `meta/muse-ember-1.1`:
+
+**Reading screenshots** (`python evals/screenshot_eval.py 5`): 12 real screenshots labelled by hand, each read 5 times.
+
+| What is read | Right |
+|---|---|
+| Rank and suit of playing cards | 345 of 345 |
+| Joker names | 195 of 195 |
+| Numbers on the left panel | 260 of 260 |
+| Consumables and shop | 65 of 65 |
+| Joker editions | 188 of 195 (96.4%) |
+| Enhancement, edition, seal or debuff on special cards | 55 of 65 (84.6%) |
+| Everything scored | 1,533 of 1,550 (98.9%) |
+
+The first run scored 96.7%, with 89.7% on joker names. Its misses led to fixes that were then measured on the same 12 screenshots, so expect somewhat less on new ones. Five jokers whose picture has since changed or that can't be told by eye aren't scored.
+
+**Answers** (`python evals/answer_eval.py`): the coach against the same model without the rules, the solver or retrieval.
+
+| Question | Coach | Model alone |
+|---|---|---|
+| What a joker, card, voucher, tag or blind does (100) | 99% | 41% |
+| Best play and its exact score for a random hand (30) | 100% | 27% |
+
+A rule answer counts as right when it has every number in the wiki's rule. The best play is checked against the play solver, so that row shows whether the model reports the solver's result, not whether the solver is right. The solver has its own hand-checked cases in `tests/test_play_solver.py`.
+
 To run the reranker comparison tests (downloads ~86 MB cross-encoder model):
 
 ```bash
