@@ -110,10 +110,17 @@ HAND_PRIORITY = {
     "Flush Five": 13,
 }
 
+_HAND_NAMES = "|".join(sorted(HAND_BASE, key=len, reverse=True))
+
 CARD_TOKEN_RE = re.compile(
     r"(?<![A-Za-z0-9])(10|[2-9JQKA])\s*([CDHS♣♧♦♢♥♡♠♤])(?![A-Za-z0-9])",
     re.IGNORECASE,
 )
+
+_LEVEL_RE = [
+    re.compile(rf"\b(?:level|lvl|lv)\.?\s*(\d{{1,3}})\s+({_HAND_NAMES})\b", re.IGNORECASE),
+    re.compile(rf"\b({_HAND_NAMES})s?\s*(?:is|are|at|\(|:|,)?\s*(?:at\s+)?(?:level|lvl|lv)\.?\s*(\d{{1,3}})\b", re.IGNORECASE),
+]
 
 _ASSUMPTION_BASE = (
     "no enhancements/editions/seals, no joker effects, and no boss/deck modifiers."
@@ -143,8 +150,13 @@ class HandEvaluation:
 def build_hand_eval_note_from_text(
     text: str,
     level_overrides: dict[str, int] | None = None,
+    game_state: dict | None = None,
 ) -> str:
     cards = parse_cards_from_text(text)
+    source = "typed cards"
+    if len(cards) < 2:
+        cards = parse_cards_from_state(game_state)
+        source = "the cards in the screenshot"
     if len(cards) < 2:
         return ""
 
@@ -160,11 +172,13 @@ def build_hand_eval_note_from_text(
     assumption_text = f"Uses {level_note} hand values, {_ASSUMPTION_BASE}"
 
     return (
-        "**Deterministic hand evaluation from typed cards:**\n"
+        f"**Deterministic hand evaluation from {source}:**\n"
         f"- Parsed cards: {parsed_cards}\n"
         f"- Best playable hand (up to 5 cards): {best.hand_name} using {played_cards}\n"
         f"- Base score before jokers: {formula}\n"
-        f"- Assumptions: {assumption_text}"
+        f"- Assumptions: {assumption_text}\n"
+        "- When equal cards are held, choose which to play by enhancement: Steel pays while held, "
+        "Bonus, Mult, Glass, Lucky and Red Seal pay when played."
     )
 
 
@@ -184,10 +198,31 @@ def build_hand_eval_summary_from_text(
     level = (level_overrides or {}).get(best.hand_name, 1)
     level_note = f" *(Lvl {level})*" if level > 1 else ""
     return (
-        f"> **Best hand:** {best.hand_name}{level_note} — {played_cards}\n"
+        f"> **Best hand:** {best.hand_name}{level_note}: {played_cards}\n"
         f"> **Base score:** ({best.hand_chips} + {best.card_chips}) × {best.hand_mult}"
         f" = **{best.base_total}** *(before jokers)*"
     )
+
+
+def parse_levels_from_text(text: str) -> dict[str, int]:
+    """Hand levels the player typed, such as "level 3 Full House" or "Flush is lvl 5"."""
+    canonical = {name.lower(): name for name in HAND_BASE}
+    levels: dict[str, int] = {}
+    for pattern in _LEVEL_RE:
+        for first, second in pattern.findall(text):
+            level, name = (first, second) if first.isdigit() else (second, first)
+            if int(level) >= 1:
+                levels.setdefault(canonical[name.lower()], int(level))
+    return levels
+
+
+def parse_cards_from_state(state: dict | None) -> list[ParsedCard]:
+    """The hand read from a screenshot; stone cards have no rank or suit and are left out."""
+    return [
+        ParsedCard(rank=card["rank"], suit=card["suit"])
+        for card in (state or {}).get("hand") or []
+        if card.get("rank") in RANK_TO_CHIPS and card.get("suit") and card.get("enhancement") != "stone"
+    ]
 
 
 def parse_cards_from_text(text: str) -> list[ParsedCard]:

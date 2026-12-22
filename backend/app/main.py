@@ -22,6 +22,7 @@ from openai import APIError, AuthenticationError, RateLimitError
 from PIL import Image
 
 from .config import settings
+from .cv.vision_read import merge_reading
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -33,6 +34,7 @@ _extractor = None
 _retriever = None
 _coach = None
 MAX_CHAT_IMAGES = 3
+MAX_GAME_STATE_CHARS = 20_000
 
 
 def _parse_history(raw_history: str | None) -> list[dict[str, str]]:
@@ -126,6 +128,46 @@ def _pick_primary_state(states: list[dict]) -> tuple[dict | None, list[dict]]:
     primary = states[best_index]
     remaining = [state for index, state in enumerate(states) if index != best_index]
     return primary, remaining
+
+
+def _has_reading(state: dict) -> bool:
+    return state.get("screen_type") != "unknown" or any(
+        state.get(key) for key in ("hand", "jokers", "resources", "ante", "blind", "shop")
+    )
+
+
+def _read_locally(uploads: list[dict]) -> tuple[list[dict], list[str]]:
+    """The local detector's state for each upload, and what went wrong with any it couldn't read."""
+    states: list[dict] = []
+    errors: list[str] = []
+    for item in uploads:
+        try:
+            states.append(_get_extractor().extract(item["image"]).to_dict())
+        except Exception as exc:
+            logger.warning("CV failed for %s, using the vision model alone: %s", item["filename"], exc)
+            errors.append(f"{item['filename']}: {exc}")
+            states.append({"screen_type": "unknown", "low_confidence": True})
+    return states, errors
+
+
+def _parse_game_state(raw: str | None) -> dict | None:
+    """The run the client already has, without the parts of it the coach doesn't need."""
+    if not raw or len(raw) > MAX_GAME_STATE_CHARS:
+        return None
+    try:
+        state = json.loads(raw)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(state, dict):
+        return None
+    for key in ("hand", "jokers", "consumables"):
+        if not isinstance(state.get(key), list) or not all(isinstance(x, dict) for x in state[key]):
+            state[key] = []
+    for key in ("score", "resources", "blind", "shop"):
+        if not isinstance(state.get(key), dict):
+            state[key] = {}
+    state.pop("sidebar", None)
+    return state if _has_reading(state) else None
 
 
 def _build_hand_settings() -> list[dict[str, int | str]]:
@@ -388,48 +430,43 @@ async def chat(
     history: str | None = Form(default=None),
     files: list[UploadFile] | None = File(default=None),
     hand_settings: str | None = Form(default=None),
+    game_state_json: str | None = Form(default=None, alias="game_state"),
 ):
     """
     Full coaching pipeline. Returns SSE stream of text chunks.
-    Accepts optional screenshot upload alongside the text message.
+    Accepts optional screenshot upload alongside the text message. Without one, game_state is
+    the run from an earlier screenshot, so follow-up questions keep it.
     """
     image_bytes_list: list[bytes] = []
-    game_state: dict | None = None
-    additional_game_states: list[dict] = []
-    low_confidence = False
-    cv_failure_reason: str | None = None
     chat_history = _parse_history(history)
     parsed_hand_settings = _parse_hand_settings(hand_settings)
 
     uploads = await _read_image_uploads(files, max_files=MAX_CHAT_IMAGES)
     image_bytes_list = [item["bytes"] for item in uploads]
 
-    if uploads:
-        extracted_states: list[dict] = []
-        cv_errors: list[str] = []
-        for item in uploads:
-            try:
-                state = _get_extractor().extract(item["image"])
-                extracted_states.append(state.to_dict())
-            except Exception as exc:
-                logger.warning("CV failed for %s, will keep upload for vision fallback: %s", item["filename"], exc)
-                cv_errors.append(f"{item['filename']}: {exc}")
+    images: list = [item["image"] for item in uploads]
+    known_state = None if uploads else _parse_game_state(game_state_json)
 
-        game_state, additional_game_states = _pick_primary_state(extracted_states)
-        game_state = _decorate_game_state(game_state)
-        additional_game_states = [
-            decorated
-            for decorated in (_decorate_game_state(state) for state in additional_game_states)
-            if decorated is not None
-        ]
-        low_confidence = bool(game_state and game_state.get("low_confidence"))
-        if not game_state and cv_errors:
-            cv_failure_reason = " | ".join(cv_errors[:3])
+    def pick(states: list[dict]) -> tuple[dict | None, list[dict]]:
+        primary, others = _pick_primary_state([s for s in states if _has_reading(s)])
+        return _decorate_game_state(primary), [d for d in map(_decorate_game_state, others) if d]
 
     async def event_stream() -> AsyncIterator[str]:
-        # First: send game_state so UI can render it
-        if game_state:
-            yield f"data: {json.dumps({'type': 'state', 'data': game_state})}\n\n"
+        game_state, additional_game_states, cv_errors = known_state, [], []
+        if images:
+            # Both readers start together. The local one is first with the numbers, so the run
+            # strip fills early; the vision model's cards and jokers are merged in after.
+            reading = asyncio.ensure_future(asyncio.to_thread(_get_coach().read_screenshots, images))
+            local_states, cv_errors = await asyncio.to_thread(_read_locally, uploads)
+            game_state, additional_game_states = pick(local_states)
+            if game_state:
+                yield f"data: {json.dumps({'type': 'state', 'data': game_state})}\n\n"
+            full_states = [merge_reading(s, r) for s, r in zip(local_states, await reading)]
+            if full_states != local_states:
+                game_state, additional_game_states = pick(full_states)
+                yield f"data: {json.dumps({'type': 'state', 'data': game_state})}\n\n"
+        low_confidence = bool(game_state and game_state.get("low_confidence"))
+        cv_failure_reason = " | ".join(cv_errors[:3]) if cv_errors and not game_state else None
 
         # Then: stream LLM response
         async for event in _stream_coach(

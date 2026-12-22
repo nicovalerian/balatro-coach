@@ -218,7 +218,7 @@ export function useChat() {
 
       const history = buildHistoryPayload(state.messages.filter((message) => !excludeIds.includes(message.id)));
 
-      abortRef.current = sendChatMessage(text, imageFiles, history, state.handSettings, {
+      abortRef.current = sendChatMessage(text, imageFiles, history, state.handSettings, state.gameState, {
         onState: (gameState) => dispatch({ type: "SET_GAME_STATE", state: gameState }),
         onText: (chunk) =>
           dispatch({ type: "APPEND_TEXT", id: assistantMessageId, text: chunk }),
@@ -240,7 +240,7 @@ export function useChat() {
         },
       });
     },
-    [buildHistoryPayload, state.messages, state.handSettings]
+    [buildHistoryPayload, state.messages, state.handSettings, state.gameState]
   );
 
   /** Stops the reply in progress and keeps whatever text has arrived. */

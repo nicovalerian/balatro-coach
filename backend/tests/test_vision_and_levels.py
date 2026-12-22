@@ -1,0 +1,72 @@
+from app.cv.vision_read import merge_reading, parse_reading
+from app.llm.hand_eval import (
+    build_hand_eval_note_from_text,
+    build_hand_eval_summary_from_text,
+    parse_levels_from_text,
+)
+
+LOCAL = {
+    "resources": {"money": 82},
+    "jokers": [{"name": "Joker 1 (unidentified)", "slot": 0}, {"name": "Yorick", "slot": 1}],
+    "hand": [{"rank": "A", "suit": "Hearts"}],
+}
+
+
+def test_parse_reading_keeps_known_values_only():
+    reading = parse_reading(
+        'Here: {"jokers": [{"name": "square joker", "edition": "foil"}, {"name": "Made Up"}],'
+        ' "hand": [{"rank": "a", "suit": "spades", "enhancement": "Steel"}, {"rank": "1", "suit": "Spades"}]}'
+    )
+    assert [j["name"] for j in reading["jokers"]] == ["Square Joker", None]
+    assert reading["hand"] == [
+        {"rank": "A", "suit": "Spades", "enhanced": True, "enhancement": "steel", "edition": "base", "seal": None}
+    ]
+
+
+def test_parse_reading_rejects_junk():
+    assert parse_reading("no json") is None
+    assert parse_reading("{broken}") is None
+
+
+def test_merge_keeps_numbers_and_local_joker_names():
+    reading = {
+        "jokers": [{"name": "Square Joker", "slot": 0}, {"name": None, "slot": 1}],
+        "hand": [{"rank": "A", "suit": "Hearts"}, {"rank": "A", "suit": "Spades"}],
+    }
+    merged = merge_reading(LOCAL, reading)
+    assert merged["resources"] == {"money": 82}
+    assert [j["name"] for j in merged["jokers"]] == ["Square Joker", "Yorick"]
+    assert len(merged["hand"]) == 2
+    assert merge_reading(LOCAL, None) is LOCAL
+    assert merge_reading(LOCAL, {"jokers": [], "hand": []})["hand"] == LOCAL["hand"]
+
+
+def test_levels_from_text():
+    assert parse_levels_from_text("level 3 Full House, flush is lvl 5 and Pair (level 2)") == {
+        "Full House": 3,
+        "Flush": 5,
+        "Pair": 2,
+    }
+    assert parse_levels_from_text("Ante 3, a full house") == {}
+
+
+def test_typed_level_changes_the_base_score():
+    text = "Ks Kh Kd 7c 7d, level 3 Full House"
+    summary = build_hand_eval_summary_from_text(text, level_overrides=parse_levels_from_text(text))
+    assert "(90 + 44) × 8 = **1072**" in summary
+
+
+def test_hand_from_screenshot_is_evaluated():
+    state = {"hand": [{"rank": "A", "suit": s} for s in ("Spades", "Hearts", "Clubs", "Diamonds", "Spades", "Clubs")]}
+    note = build_hand_eval_note_from_text("What now?", game_state=state)
+    assert "Five of a Kind" in note and "screenshot" in note
+
+
+def test_follow_up_game_state_is_checked():
+    from app.main import _parse_game_state
+
+    assert _parse_game_state(None) is None
+    assert _parse_game_state("[1]") is None
+    assert _parse_game_state("x" * 30_000) is None
+    state = _parse_game_state('{"ante": 4, "jokers": "bad", "resources": {"money": 9}, "sidebar": {"x": 1}}')
+    assert state["jokers"] == [] and state["resources"] == {"money": 9} and "sidebar" not in state

@@ -84,7 +84,7 @@ See `.env.example`. Main settings:
 - `MODEL` (default: `anthropic/claude-haiku-5.5`)
 - `MODEL_FALLBACKS` (default: `openai/gpt-6-luna,deepseek/deepseek-v4.1-flash-1214`)
 - `CHAT_HISTORY_MAX_TURNS` (default: `12`, per-session memory window)
-- `VISION_MODELS` (default: empty; comma-separated model IDs allowed to receive `image_url` payloads. Leave empty when relying on CV-only screenshot parsing)
+- `VISION_MODELS` (default: `google/gemini-4-hydrogen,openai/gpt-6-luna`; read the cards and jokers in a screenshot, tried in order. About one US cent per screenshot with the first. Set it empty to use only the local detector, which misses overlapping cards and most joker names)
 - `SYNERGY_MODEL` (default: `anthropic/claude-haiku-5.5`)
 - `RERANK_MODEL` (default: `cross-encoder/ms-marco-MiniLM-L-6-v2`; set empty to disable reranking)
 - `RERANKER_CANDIDATES` (default: `20`; candidates fetched before reranking)

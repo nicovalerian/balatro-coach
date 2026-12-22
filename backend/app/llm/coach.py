@@ -2,6 +2,7 @@
 Balatro coaching via OpenRouter.
 
 Flow:
+  0. Screenshot: numbers from the local reader, cards and jokers from a vision model
   1. Build query from game_state JSON + user message
   2. Retrieve relevant RAG context
   3. Call chat completions API with:
@@ -17,17 +18,23 @@ from __future__ import annotations
 import base64
 import json
 import logging
+import re
+from concurrent.futures import ThreadPoolExecutor
 from typing import AsyncIterator
 
 from openai import APIError, AuthenticationError, OpenAI
+from PIL import Image
 
 from ..config import settings
+from ..cv.joker_names import ALL_JOKER_NAMES
+from ..cv.vision_read import read_with_fallbacks
 from ..llm.reasoning import reasoning_options
 from ..rag.retriever import RAGRetriever
 from .hand_eval import (
     build_hand_eval_note_from_text,
     build_hand_eval_summary_from_text,
     parse_cards_from_text,
+    parse_levels_from_text,
 )
 
 logger = logging.getLogger(__name__)
@@ -41,6 +48,10 @@ Your role:
 - Explain *why* a play is good, referencing relevant joker/card mechanics
 - If the game state is ambiguous, ask for clarification on the specific missing info only
 - Be concise and direct; advanced players want reasoning, not hand-holding
+- Work the score out before you write it: state each number once, never a guess you then correct
+- Lead with the play or decision, then the reasons. Leave out alternatives nobody would choose
+- The deterministic hand evaluation is working material: use it, never mention it or correct it
+- Don't open with a recap of the game state
 - Never invent game state details that were not provided
 - Never assume a specific boss blind name unless explicitly shown in game_state or user text
 - Never suggest skipping a Boss Blind (Boss Blinds must be played)
@@ -57,12 +68,16 @@ Key mechanics you know deeply:
 - Boss blinds and their debuff effects
 - Skip blind rewards vs beating the blind tradeoffs
 
+In game state JSON, hand lists the held cards left to right with any enhancement, edition and \
+seal, and jokers are left to right.
+
 When a game state JSON is provided, use it as the ground truth. When a retrieved context \
 chunk is relevant, integrate it naturally without citing chunk numbers.
 
 Formatting guidelines:
 - Use suit symbols when referring to card suits: ♥ Hearts, ♦ Diamonds, ♣ Clubs, ♠ Spades.
 - Use ## for major sections and ### for sub-points when the response has multiple distinct parts.
+- No em dashes.
 - Use *italic* for assumptions or caveats and **bold** for key values and action items.
 """
 
@@ -167,6 +182,14 @@ class BalatroCoach:
         self._models = self._build_model_candidates()
         self._vision_models = self._build_vision_model_allowlist()
 
+    def read_screenshots(self, images: list[Image.Image]) -> list[dict | None]:
+        """Each screenshot's cards and jokers, read by a vision model."""
+        models = [m.strip() for m in settings.vision_models.split(",") if m.strip()]
+        if not models or not images:
+            return [None] * len(images)
+        with ThreadPoolExecutor(max_workers=len(images)) as pool:
+            return list(pool.map(lambda image: read_with_fallbacks(self._client, models, image), images))
+
     async def stream_response(
         self,
         user_message: str,
@@ -194,12 +217,20 @@ class BalatroCoach:
         rag_query = self._build_rag_query(user_message, game_state, additional_game_states)
         context_chunks = self._retriever.retrieve(rag_query, top_k=settings.retrieval_top_k)
         rag_context = _format_context(context_chunks)
+        rules = self._retriever.joker_rules(_joker_names(user_message, game_state))
+        if rules:
+            listed = "\n".join(f"- {rule['name']}: {rule['text']}" for rule in rules)
+            rag_context = f"What each named joker does:\n{listed}\n\n{rag_context}"
         level_overrides = {
             hs["name"]: hs["level"]
             for hs in (hand_settings or [])
             if hs.get("level", 1) > 1
         }
-        hand_eval_note = build_hand_eval_note_from_text(user_message, level_overrides=level_overrides)
+        # What the player just typed is newer than the levels panel.
+        level_overrides.update(parse_levels_from_text(user_message))
+        hand_eval_note = build_hand_eval_note_from_text(
+            user_message, level_overrides=level_overrides, game_state=game_state
+        )
         hand_eval_summary = build_hand_eval_summary_from_text(user_message, level_overrides=level_overrides)
 
         if hand_eval_summary:
@@ -486,6 +517,17 @@ class BalatroCoach:
             return ""
 
         return "\n\n**Rule correction:**\n" + "\n".join(issues)
+
+
+def _joker_names(message: str, game_state: dict | None) -> list[str]:
+    """Jokers on the board, then any others the player named (capitalised as in the game)."""
+    names = [str(joker.get("name") or "") for joker in (game_state or {}).get("jokers") or []]
+    typed = [
+        name
+        for name in sorted(ALL_JOKER_NAMES, key=len, reverse=True)
+        if name != "Joker" and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", message)
+    ]
+    return [name for name in dict.fromkeys(names + typed) if name in ALL_JOKER_NAMES][:12]
 
 
 def _describe_error(exc: APIError) -> str:

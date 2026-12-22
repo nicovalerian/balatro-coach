@@ -117,6 +117,22 @@ class RAGRetriever:
                 metadatas=metas[i:i+100],
             )
 
+    # ── Lookup by name ────────────────────────────────────────────────────────
+
+    def joker_rules(self, names: list[str], max_chars: int = 450) -> list[dict[str, str]]:
+        """The opening of each named joker's page, which says what it does."""
+        wanted = list(dict.fromkeys(names))
+        if not wanted:
+            return []
+        found = self._cards.get(where={"name": {"$in": wanted}}, include=["documents", "metadatas"])
+        rules: dict[str, str] = {}
+        for text, meta in zip(found["documents"], found["metadatas"]):
+            name = meta["name"]
+            body = text.partition("\n\n")[2].strip()
+            if name not in rules and body.removeprefix("The ").startswith(name.removeprefix("The ")):
+                rules[name] = body[:max_chars].rsplit(" ", 1)[0]
+        return [{"name": name, "text": rules[name]} for name in wanted if name in rules]
+
     # ── Retrieval ─────────────────────────────────────────────────────────────
 
     def retrieve(self, query: str, top_k: int = 6) -> list[dict[str, Any]]:

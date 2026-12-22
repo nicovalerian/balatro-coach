@@ -32,9 +32,12 @@ class Settings(BaseSettings):
     reranker_candidates: int = 20  # candidates fetched before reranking
 
     # LLM
-    max_output_tokens: int = 2048
+    max_output_tokens: int = 4096  # thinking included
     chat_history_max_turns: int = 12
-    vision_models: str = ""
+    # Read the cards and jokers in a screenshot, tried in order. The first names jokers far more
+    # reliably than the chat models do; the second is a cheap stand-in when it is down.
+    vision_models: str = "google/gemini-4-hydrogen,openai/gpt-6-luna"
+    vision_timeout: int = 25  # seconds per model
     stream: bool = True
 
 settings = Settings()

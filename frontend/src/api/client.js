@@ -16,6 +16,7 @@ export function sendChatMessage(
   imageFiles,
   history,
   handSettings,
+  gameState,
   { onState, onText, onDone, onError }
 ) {
   const ctrl = new AbortController();
@@ -46,6 +47,12 @@ export function sendChatMessage(
 
   if (Array.isArray(handSettings) && handSettings.length > 0) {
     body.append("hand_settings", JSON.stringify(handSettings));
+  }
+
+  // The run from an earlier screenshot, so a follow-up question still knows it.
+  if (gameState && !imageFiles?.length) {
+    const { sidebar: _sidebar, ...run } = gameState;
+    body.append("game_state", JSON.stringify(run));
   }
 
   fetch(`${API_BASE}/api/chat`, {
