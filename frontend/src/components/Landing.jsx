@@ -24,6 +24,14 @@ const SAMPLE_ANSWER = `**Buy Hanging Chad, skip the reroll.** Your build scores 
 Put it on the far left, so **Blueprint** still sits next to **Photograph** and copies its X2.`;
 
 /** The first screen: a hand to play straight away, then what the coach does with your own run. */
+function Credit({ href, children }) {
+  return (
+    <a className="underline underline-offset-2 hover:text-ink" href={href} target="_blank" rel="noreferrer">
+      {children}
+    </a>
+  );
+}
+
 export default function Landing({ onPick, onAddScreenshots, onMood }) {
   return (
     <div className="landing">
@@ -93,16 +101,15 @@ export default function Landing({ onPick, onAddScreenshots, onMood }) {
         <p className="mt-10 max-w-[70ch] text-[14px] leading-[1.6] text-ink-muted">
           It works from pictures, so it can misread a number. The run strip shows what it read and how
           sure it was, and you can correct hand levels yourself. It never touches your game. This is a
-          fan project, not made or approved by the people behind Balatro. Pixel type: m6x11plus by
-          Daniel Linssen. Joker pictures:{" "}
-          <a className="underline underline-offset-2 hover:text-ink" href="https://game-icons.net" target="_blank" rel="noreferrer">
-            game-icons.net
-          </a>{" "}
-          by Lorc, Delapouite and contributors, redrawn as pixels (
-          <a className="underline underline-offset-2 hover:text-ink" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
-            CC BY 3.0
-          </a>
-          ). Playing cards: Pixel Poker on OpenGameArt, public domain.
+          fan project, not made or approved by the people behind Balatro.
+        </p>
+        <p className="mt-4 max-w-[80ch] text-[12px] leading-[1.6] text-ink-muted">
+          Credits: Balatro by LocalThunk, published by Playstack. Playing cards from{" "}
+          <Credit href="https://opengameart.org/content/asset-pack-pixel-poker">Pixel Poker</Credit> by Chasersgaming
+          (CC0). Joker pictures from <Credit href="https://game-icons.net">game-icons.net</Credit> by Lorc, Delapouite
+          and contributors, redrawn as pixels (
+          <Credit href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</Credit>). Typefaces: m6x11plus by Daniel
+          Linssen and Host Grotesk by Element Type.
         </p>
       </section>
     </div>

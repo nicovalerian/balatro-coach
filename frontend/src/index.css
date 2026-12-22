@@ -1142,7 +1142,7 @@
     }
 
     .puzzle-score {
-      margin-top: 1rem;
+      margin-top: 0.5rem;
     }
 
     .puzzle-hand-name {
@@ -1175,7 +1175,7 @@
     }
 
     .puzzle-hand {
-      margin-top: 2rem;
+      margin-top: 1.25rem;
       padding-right: 28px;
     }
   }

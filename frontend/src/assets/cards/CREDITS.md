@@ -2,7 +2,7 @@
 
 None of these files come from Balatro.
 
-- `deck.webp`: the 52 cards from "Pixel Poker" on OpenGameArt, public domain (CC0).
+- `deck.webp`: the 52 cards from "Pixel Poker" by Chasersgaming on OpenGameArt, public domain (CC0).
   https://opengameart.org/content/asset-pack-pixel-poker
   Changed: suits recoloured, small club pips turned the right way up, packed into one sheet.
 - `jokers.webp`: pictures from game-icons.net by Lorc, Delapouite and contributors, CC BY 3.0
