@@ -5,6 +5,11 @@ const IDLE_TIMEOUT_MS = 90_000;
 const MAX_IMAGE_BYTES = 1_300_000;
 const MAX_IMAGE_SIDE = 2560;
 
+/** Wakes the backend while the page is being read: after a quiet spell its first answer takes about ten seconds. */
+export function wakeBackend() {
+  fetch(`${API_BASE}/api/health`).catch(() => {});
+}
+
 /** A smaller JPEG of a big screenshot. Small ones, and any the browser can't read, go as they are. */
 async function shrinkImage(file) {
   if (file.size <= MAX_IMAGE_BYTES) return file;

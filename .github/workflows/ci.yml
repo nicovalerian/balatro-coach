@@ -32,7 +32,7 @@ jobs:
       - name: Run tests
         env:
           MODEL_ACCESS_KEY: dummy_key_for_ci   # tests mock the API
-        run: pytest tests/ -v --tb=short || true  # non-blocking until tests added
+        run: pytest tests/ -v --tb=short
 
       - name: Docker build check
         uses: docker/build-push-action@v7
@@ -58,27 +58,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install deps
-        run: npm ci --prefer-offline || npm install
+        run: npm ci
 
       - name: Build
         run: npm run build
         env:
           VITE_API_URL: http://localhost:8000
-
-  # ── Deploy (Render) – runs on main push only ──────────────────────────────
-  deploy:
-    name: Deploy to Render
-    needs: [backend, frontend]
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-
-    steps:
-      - name: Trigger Render deploy hook
-        env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-        run: |
-          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
-            echo "RENDER_DEPLOY_HOOK_URL not set, skipping deploy."
-            exit 0
-          fi
-          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"

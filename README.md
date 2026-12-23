@@ -1,107 +1,14 @@
-# 🃏 Balatro Coach
+# Balatro Coach
 
-AI coaching for [Balatro](https://www.playbalatro.com/): upload a screenshot, extract game state with CV, retrieve strategy context with RAG, and stream actionable advice.
+Upload a screenshot of your [Balatro](https://www.playbalatro.com/) run and it tells you the best play, with the exact score. You can also just ask what a card does.
 
----
+**Try it: [balatro-coach.vercel.app](https://balatro-coach.vercel.app)**
 
-## Stack
+![A coach reply listing five Aces to play in order with the exact score, under a strip showing the run's ante, money and jokers](docs/screenshot.webp)
 
-| Layer | Technology |
-|---|---|
-| Frontend | React 18 + Vite |
-| Backend | FastAPI + uvicorn |
-| CV | YOLO11n ONNX + RapidOCR |
-| Retrieval | ChromaDB + BM25 (RRF merge) + cross-encoder reranker |
-| LLM | OpenRouter (`/v1/chat/completions`) |
-| CI/CD | GitHub Actions |
-| Hosting | Docker Compose locally, Vercel (`vercel.json`: Vite frontend, FastAPI container) |
+Language models are bad at Balatro. The model behind this app got 41 of 100 questions about the game's rules right on its own, and gave the best play with its exact score for 8 of 30 random hands. So the model does the reading and the explaining, and code does the arithmetic: a solver tries every play, and the exact rule of every card involved goes into the prompt. With that, the same model gets 99 of 100 and all 30.
 
----
-
-## Quick start
-
-### 1) Clone and configure
-
-```bash
-git clone https://github.com/nicovalerian/balatro-coach.git
-cd balatro-coach
-cp .env.example .env
-# Edit .env and set MODEL_ACCESS_KEY
-```
-
-`MODEL_ACCESS_KEY` is your OpenRouter API key.
-
-### 2) Backend setup
-
-```bash
-cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python scripts/download_models.py
-```
-
-### 3) Build RAG index
-
-```bash
-# Wiki corpus only
-python scripts/build_index.py
-
-# Include generated synergy notes (uses inference credits)
-python scripts/build_index.py --synergies
-```
-
-Then download the joker pictures used to recognise jokers in screenshots (about a minute):
-
-```bash
-python scripts/build_joker_art.py
-```
-
-The pictures come from the community wiki and belong to the game's makers, so they stay on your
-machine and are not in this repository. Without them the vision model names the jokers itself,
-which it does badly.
-
-### 4) Run with Docker Compose
-
-```bash
-cd ..
-docker-compose up
-```
-
-- Frontend: `http://localhost:5173`
-- Backend: `http://localhost:8000`
-- Health: `http://localhost:8000/api/health`
-
-### 5) Run without Docker
-
-```bash
-# Terminal 1
-cd backend
-uvicorn app.main:app --reload --port 8000
-
-# Terminal 2
-cd frontend
-npm install && npm run dev
-```
-
----
-
-## Environment variables
-
-See `.env.example`. Main settings:
-
-- `MODEL_ACCESS_KEY` (required)
-- `INFERENCE_BASE_URL` (default: `https://openrouter.ai/api/v1`)
-- `MODEL` (default: `meta/muse-ember-1.1`)
-- `MODEL_FALLBACKS` (default: `openai/gpt-6-luna,anthropic/claude-haiku-5.5`)
-- `CHAT_HISTORY_MAX_TURNS` (default: `12`, per-session memory window)
-- `VISION_MODELS` (default: `meta/muse-ember-1.1,qwen/qwen3.5-flash-02-23`; read everything on a screenshot, tried in order. Set it empty to use only the local detector, which misses overlapping cards and most joker names)
-- `SYNERGY_MODEL` (default: `meta/muse-ember-1.1`)
-- `RERANK_MODEL` (default: `cross-encoder/ms-marco-MiniLM-L-6-v2`; set empty to disable reranking)
-- `RERANKER_CANDIDATES` (default: `20`; candidates fetched before reranking)
-
----
-
-## How a screenshot is read
+## How it works
 
 1. A vision model reads the cards, blind, target, money, shop and consumables in about two seconds.
 2. `cv/joker_art.py` names the jokers, and the jokers and voucher in the shop, by matching their pictures.
@@ -111,47 +18,11 @@ See `.env.example`. Main settings:
 5. `game/rules.py` adds the exact rule of every card named in the question or on the screen. The table (`game/rules.json`) holds all 150 jokers and every Tarot, Planet, Spectral, voucher, tag, blind, deck, stake, enhancement, seal, edition, sticker and booster pack. It comes from the [Balatro Wiki](https://balatrowiki.org); after a game update, run `python scripts/build_rules.py`.
 6. The chat model explains that play with those rules and the guides found for it.
 
-A screenshot doesn't show how far a joker such as Yorick or Green Joker has grown. Type it ("Yorick is at X3") and the score counts it; otherwise the answer says which jokers it left out.
+A screenshot doesn't show how far a joker such as Yorick or Green Joker has grown. Type it ("Yorick is at X3") and the score counts it. Otherwise the answer says which jokers it left out.
 
-On 7 test screenshots (44 playing cards, 19 jokers) this read every card and joker name; card
-enhancements were 9 of 10. A screenshot question costs about $0.0006 with the default models, and
-a typed one about $0.0003 (December 2026 prices).
+A screenshot question costs about $0.0006 with the default models, and a typed one about $0.0003 (December 2026 prices).
 
----
-
-## RAG sources
-
-| Source | Type | Collection path |
-|---|---|---|
-| Balatro Wiki | Card-level chunks | `build_index.py` |
-| Mechanics corpus (rarity/activation tags) | Card-level chunks | `build_index.py` |
-| Curated strategy guides | Guide-level chunks | `build_index.py` |
-| Planet card scaling tier guide | Guide-level chunks | `build_index.py` |
-| Synergy corpus (LLM-generated) | Card-level chunks | `build_index.py --synergies` |
-
-Cached JSONL lives in `backend/data/` and can be rebuilt with `--force`.
-
-### Retrieval pipeline
-
-Retrieval uses a three-stage approach:
-
-1. **Adaptive fetch** — the card vs. guide collection split is weighted by query intent (joker-specific queries bias toward cards; strategy/economy queries bias toward guides).
-2. **Hybrid RRF** — dense embeddings (`all-MiniLM-L6-v2`) and BM25 are merged via Reciprocal Rank Fusion.
-3. **Cross-encoder rerank** — the top `RERANKER_CANDIDATES` (default 20) candidates are re-scored by `cross-encoder/ms-marco-MiniLM-L-6-v2` before the final top-K is returned. Set `RERANK_MODEL=` to disable.
-
----
-
-## Testing
-
-```bash
-cd backend
-pip install -r requirements-dev.txt
-pytest tests/ -v -s
-```
-
-The test suite measures retrieval quality on a 10-query golden dataset (Hit@K, MRR, Precision@K) and unit-tests RRF merge, ID uniqueness, adaptive split, query formulation, context truncation, rule correction, hand evaluation, the play solver and the screenshot reader.
-
-### Accuracy
+## Accuracy
 
 Two scripts in `backend/evals/` measure the whole coach with the real model. They need `MODEL_ACCESS_KEY` and cost a little to run. Results from 22 Dec 2026 with `meta/muse-ember-1.1`:
 
@@ -178,51 +49,82 @@ The first run scored 96.7%, with 89.7% on joker names. Its misses led to fixes t
 
 A rule answer counts as right when it has every number in the wiki's rule. The best play is checked against the play solver, so that row shows whether the model reports the solver's result, not whether the solver is right. The solver has its own hand-checked cases in `tests/test_play_solver.py`.
 
-To run the reranker comparison tests (downloads ~86 MB cross-encoder model):
+## Finding strategy guides
+
+The guides and card notes come from the Balatro Wiki, a mechanics table and a set of written strategy guides.
+
+1. The question decides how much to take from cards and how much from guides.
+2. Vector search (`all-MiniLM-L6-v2`) and BM25 each rank the notes, and the two lists are merged with reciprocal rank fusion.
+3. A cross-encoder scores the top 20 again and the best few go to the model.
+
+## Run it yourself
+
+You need Python 3.11, Node 22 and an [OpenRouter](https://openrouter.ai/settings/keys) key.
 
 ```bash
-pytest tests/ -v -s --run-slow
+git clone https://github.com/nicovalerian/balatro-coach.git
+cd balatro-coach
+cp .env.example .env          # set MODEL_ACCESS_KEY
+
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python scripts/download_models.py    # local card detector
+python scripts/build_index.py        # search index from the wiki and the guides
+python scripts/build_joker_art.py    # joker pictures, about a minute
+uvicorn app.main:app --reload --port 8000
 ```
 
----
+In a second terminal:
 
-## Deployment (non-Railway example: Render)
-
-This repo includes a GitHub Actions deploy job that can trigger a Render deploy hook.
-
-1. Create your Render service(s) for backend/frontend.
-2. Add backend env vars (`MODEL_ACCESS_KEY`, optional model overrides).
-3. Create a deploy hook in Render.
-4. Add `RENDER_DEPLOY_HOOK_URL` to GitHub Actions secrets.
-5. Push to `main` to run CI and trigger deploy hook.
-
----
-
-## Project structure
-
-```text
-balatro-coach/
-├── backend/
-│   ├── app/
-│   │   ├── cv/
-│   │   ├── llm/
-│   │   ├── rag/
-│   │   ├── config.py
-│   │   └── main.py
-│   ├── scripts/
-│   │   ├── download_models.py
-│   │   ├── build_joker_art.py
-│   │   └── build_index.py
-│   ├── tests/
-│   │   ├── conftest.py
-│   │   ├── test_play_solver.py
-│   │   ├── test_rag_eval.py
-│   │   └── test_vision_and_levels.py
-│   ├── requirements.txt
-│   ├── requirements-dev.txt
-│   └── Dockerfile
-├── frontend/
-├── .github/workflows/ci.yml
-├── docker-compose.yml
-└── .env.example
+```bash
+cd frontend
+npm install
+npm run dev                   # http://localhost:5173
 ```
+
+After the three scripts have run once, `docker-compose up` starts both parts instead.
+
+The joker pictures belong to the game's makers, so they are downloaded to your machine and aren't in this repository. Without them the vision model names the jokers itself, which it does badly.
+
+<details>
+<summary>Settings</summary>
+
+See `.env.example`. Main settings:
+
+- `MODEL_ACCESS_KEY` (required)
+- `INFERENCE_BASE_URL` (default: `https://openrouter.ai/api/v1`)
+- `MODEL` (default: `meta/muse-ember-1.1`)
+- `MODEL_FALLBACKS` (default: `openai/gpt-6-luna,anthropic/claude-haiku-5.5`)
+- `CHAT_HISTORY_MAX_TURNS` (default: `12`, per-session memory window)
+- `VISION_MODELS` (default: `meta/muse-ember-1.1,qwen/qwen3.5-flash-02-23`; read everything on a screenshot, tried in order. Set it empty to use only the local detector, which misses overlapping cards and most joker names)
+- `SYNERGY_MODEL` (default: `meta/muse-ember-1.1`)
+- `RERANK_MODEL` (default: `cross-encoder/ms-marco-MiniLM-L-6-v2`; set empty to disable reranking)
+- `RERANKER_CANDIDATES` (default: `20`; candidates fetched before reranking)
+
+</details>
+
+## Tests
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest tests/
+```
+
+They cover scoring, the play solver, the card rules, the screenshot reader and search quality on a fixed set of questions. None of them calls a model. Add `--run-slow` to compare search with and without the cross-encoder, which downloads about 86 MB.
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `backend/app/cv` | Reading screenshots: vision model, joker matching, local detector |
+| `backend/app/game` | The rules table and looking up cards in it |
+| `backend/app/llm` | Play solver, hand evaluation and the coach's prompt |
+| `backend/app/rag` | Building and searching the index |
+| `backend/evals` | The accuracy tests above |
+| `frontend/src` | React and Vite app |
+
+Built with FastAPI, ChromaDB, OpenCV, RapidOCR and React. Hosted on Vercel: the frontend as a static site, the backend as a container.
+
+This is a fan project, not connected to LocalThunk or Playstack. The card art is openly licensed; credits are in [CREDITS.md](frontend/src/assets/cards/CREDITS.md).
